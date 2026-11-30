@@ -5,3 +5,4 @@ __pycache__/
 
 # Repositorios fuente clonados por scripts/descargar_fuentes.py
 data/raw/
+*.egg-info/

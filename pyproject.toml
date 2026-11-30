@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulnminer"
+version = "1.0.0"
+description = "Clasificación de vulnerabilidades en microservicios (OWASP Top 10:2025 y API Security Top 10:2023) con minería de datos"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas==3.1.1",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+]
+
+[project.scripts]
+vulnminer = "vulnminer.cli:main"
+
+[tool.setuptools]
+packages = ["vulnminer"]
