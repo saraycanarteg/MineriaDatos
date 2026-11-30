@@ -1,0 +1,11 @@
+id,fragmento,etiqueta_real,prediccion,p_seguro,p_vulnerable,resultado,cwe_real,cwe_predicho,confianza_cwe,estado
+T01,Búsqueda de clientes con SQL concatenado (Spring JdbcTemplate),vulnerable,vulnerable,0.00335083062001329,0.9966491693799867,VP,CWE-89,CWE-770,0.3,Pendiente de revision
+T02,Búsqueda de clientes con consulta parametrizada,seguro,vulnerable,0.01552211600173159,0.9844778839982684,FP,CWE-89,CWE-770,0.3,Pendiente de revision
+T03,Diagnóstico de red con comando de shell (FastAPI),vulnerable,vulnerable,0.008789550143416647,0.9912104498565834,VP,CWE-78,CWE-639,0.21,Pendiente de revision
+T04,Diagnóstico de red con argumentos separados y validación,seguro,vulnerable,0.04554972681573244,0.9544502731842676,FP,CWE-78,CWE-209,0.44333333333333336,Pendiente de revision
+T05,Hash de contraseñas con MD5,vulnerable,vulnerable,6.712171209954931e-07,0.999999328782879,VP,CWE-328,CWE-798,0.26,Pendiente de revision
+T06,Hash de contraseñas con BCrypt,seguro,vulnerable,0.006518258046919634,0.9934817419530804,FP,CWE-328,CWE-798,0.3466666666666667,Pendiente de revision
+T07,JWT decodificado sin verificar la firma,vulnerable,vulnerable,0.03910914431719714,0.9608908556828029,VP,CWE-347,CWE-347,0.56,Requiere verificacion
+T08,JWT verificado con secreto de entorno y algoritmo fijo,seguro,seguro,0.9671628270382366,0.03283717296176336,VN,CWE-347,CWE-347,0.6366666666666667,No vulnerable
+T09,Restauración de carrito con pickle,vulnerable,vulnerable,0.0039389181096264325,0.9960610818903736,VP,CWE-502,CWE-770,0.15666666666666668,Pendiente de revision
+T10,Restauración de carrito con JSON validado por Pydantic,seguro,seguro,0.9997073384855067,0.00029266151449329497,VN,CWE-502,CWE-770,0.4533333333333333,No vulnerable
