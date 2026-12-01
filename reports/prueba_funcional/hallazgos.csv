@@ -1,0 +1,29 @@
+id,servicio,archivo,linea,estado,severidad,confianza,cwe,sembradas,verdadero
+VM-001,order-service,order-service/app/routers/reports.py,27,Requiere verificacion,Critica,0.827,CWE-502,O3,True
+VM-002,product-service,product-service/src/main/java/com/shop/product/service/ProductService.java,36,Requiere verificacion,Critica,0.764,CWE-89,P1,True
+VM-003,order-service,order-service/app/security.py,16,Requiere verificacion,Critica,0.613,CWE-347,O4,True
+VM-004,product-service,product-service/src/main/java/com/shop/product/controller/ProductImageController.java,24,Requiere verificacion,Alta,0.874,CWE-22,P3,True
+VM-005,order-service,order-service/app/routers/orders.py,51,Requiere verificacion,Alta,0.84,CWE-915,O1,True
+VM-006,product-service,product-service/src/main/java/com/shop/product/controller/ProductController.java,27,Requiere verificacion,Alta,0.735,CWE-770,P2,True
+VM-007,api-gateway,api-gateway/Dockerfile,1,Requiere verificacion,Alta,0.653,CWE-250,G4,True
+VM-008,user-service,user-service/src/users/users.controller.ts,22,Requiere verificacion,Alta,0.646,CWE-639,U3,True
+VM-009,user-service,user-service/src/users/users.controller.ts,27,Requiere verificacion,Alta,0.613,CWE-639,U4,True
+VM-010,user-service,user-service/src/users/users.controller.ts,16,Requiere verificacion,Alta,0.573,CWE-639,,False
+VM-011,user-service,user-service/src/app.module.ts,23,Requiere verificacion,Alta,0.564,CWE-798,U5,True
+VM-012,user-service,user-service/src/auth/auth.service.ts,16,Pendiente de revision,Media,0.936,CWE-798,U1,True
+VM-013,product-service,product-service/src/main/java/com/shop/product/controller/ProductController.java,37,Pendiente de revision,Media,0.925,CWE-639,,False
+VM-014,proyecto-prueba (raiz),docker-compose.yml,37,Pendiente de revision,Media,0.909,CWE-798,D1,True
+VM-015,product-service,product-service/src/main/java/com/shop/product/controller/ProductController.java,45,Pendiente de revision,Media,0.901,CWE-79,,False
+VM-016,product-service,product-service/src/main/java/com/shop/product/controller/ProductController.java,32,Pendiente de revision,Media,0.875,CWE-639,,False
+VM-017,product-service,product-service/src/main/java/com/shop/product/controller/ProductController.java,23,Pendiente de revision,Media,0.74,CWE-639,,False
+VM-018,product-service,product-service/src/main/resources/application.yml,10,Pendiente de revision,Media,0.734,CWE-798,P6,True
+VM-019,user-service,user-service/src/main.ts,1,Pendiente de revision,Media,0.673,CWE-915,,False
+VM-020,api-gateway,api-gateway/src/server.js,14,Pendiente de revision,Media,0.671,CWE-942,G1,True
+VM-021,user-service,user-service/src/auth/auth.controller.ts,23,Pendiente de revision,Media,0.652,CWE-778,U2,True
+VM-022,product-service,product-service/src/main/java/com/shop/product/exception/ApiExceptionHandler.java,21,Pendiente de revision,Media,0.638,CWE-209,P4,True
+VM-023,api-gateway,api-gateway/src/routes/proxy.js,7,Pendiente de revision,Media,0.598,CWE-94,G2,True
+VM-024,product-service,product-service/src/main/java/com/shop/product/ProductServiceApplication.java,4,Pendiente de revision,Media,0.598,CWE-639,,False
+VM-025,order-service,order-service/app/models.py,16,Pendiente de revision,Media,0.597,CWE-639,,False
+VM-026,api-gateway,api-gateway/openapi.json,15,Pendiente de revision,Media,0.577,CWE-770,G5,True
+VM-027,user-service,user-service/src/auth/auth.controller.ts,29,Pendiente de revision,Media,0.576,CWE-778,,False
+VM-028,order-service,order-service/app/database.py,14,Pendiente de revision,Media,0.569,CWE-639,,False

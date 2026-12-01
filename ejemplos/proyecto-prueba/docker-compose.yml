@@ -1,0 +1,65 @@
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:3000"
+    environment:
+      USER_SERVICE_URL: http://user-service:3001
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      ORDER_SERVICE_URL: http://order-service:8000
+      JWT_PUBLIC_KEY_FILE: /run/secrets/jwt_public_key
+    secrets: [jwt_public_key]
+    depends_on: [user-service, product-service, order-service]
+    networks: [frontend, backend]
+
+  user-service:
+    build: ./user-service
+    environment:
+      DATABASE_URL: postgres://users:Us3rs-db-2024@users-db:5432/users
+    depends_on: [users-db]
+    networks: [backend]
+
+  product-service:
+    build: ./product-service
+    depends_on: [catalog-db]
+    networks: [backend]
+
+  order-service:
+    build: ./order-service
+    env_file: ./order-service/.env
+    depends_on: [orders-db]
+    networks: [backend]
+
+  users-db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: users
+      POSTGRES_PASSWORD: Us3rs-db-2024
+    networks: [backend]
+
+  catalog-db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/catalog_db_password
+    secrets: [catalog_db_password]
+    networks: [backend]
+
+  orders-db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/orders_db_password
+    secrets: [orders_db_password]
+    networks: [backend]
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+secrets:
+  jwt_public_key:
+    file: ./secrets/jwt_public.pem
+  catalog_db_password:
+    file: ./secrets/catalog_db_password.txt
+  orders_db_password:
+    file: ./secrets/orders_db_password.txt

@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: Tienda - Order Service
+  version: 1.8.0
+  description: Gestión de pedidos y reportes de ventas.
+servers:
+  - url: https://api.tienda-demo.com/orders-svc
+security:
+  - bearerAuth: []
+paths:
+  /api/orders:
+    get:
+      summary: Pedidos del cliente autenticado
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Lista paginada de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items:
+                  $ref: '#/components/schemas/Order'
+        '401':
+          description: Sin token
+    post:
+      summary: Crear un pedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Pedido creado
+  /api/orders/{orderId}:
+    get:
+      summary: Detalle de un pedido propio
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Pedido
+        '404':
+          description: No existe o no pertenece al cliente
+  /api/reports/export:
+    post:
+      summary: Exporta las ventas del mes a CSV
+      security: []
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}$'
+      responses:
+        '200':
+          description: Ruta del archivo generado
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          type: string
+          readOnly: true
+        total:
+          type: number
+          readOnly: true
+        shippingAddress:
+          type: string
+          maxLength: 255
+    OrderCreate:
+      type: object
+      additionalProperties: false
+      required: [shippingAddress, lines]
+      properties:
+        shippingAddress:
+          type: string
+          maxLength: 255
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+                maxLength: 40
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 100

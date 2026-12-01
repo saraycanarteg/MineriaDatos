@@ -1,0 +1,35 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tienda - API Gateway",
+    "version": "0.4.2",
+    "description": "Rutas públicas expuestas por el gateway"
+  },
+  "servers": [
+    { "url": "http://api.tienda-demo.com" }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/health": {
+      "get": {
+        "security": [],
+        "summary": "Estado del gateway",
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/preview": {
+      "get": {
+        "summary": "Vista previa de un enlace",
+        "parameters": [
+          { "name": "link", "in": "query", "required": true, "schema": { "type": "string", "maxLength": 2048 } }
+        ],
+        "responses": { "200": { "description": "Título de la página" }, "401": { "description": "Sin token" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  }
+}

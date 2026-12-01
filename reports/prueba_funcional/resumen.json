@@ -1,0 +1,57 @@
+{
+  "vulnerabilidades_sembradas": 23,
+  "hallazgos": 28,
+  "fragmentos_analizados": 76,
+  "verdaderos_positivos": 18,
+  "falsos_negativos": 5,
+  "falsos_positivos": 10,
+  "recall": 0.783,
+  "precision_hallazgos": 0.643,
+  "linea_exacta_en_detectadas": 12,
+  "cwe_correcto_en_detectadas": 13,
+  "owasp2025_correcta_en_detectadas": 14,
+  "api2023_correcta_en_detectadas": 13,
+  "detectadas_requiere_verificacion": 10,
+  "detectadas_pendientes_de_revision": 8,
+  "falsos_positivos_pendientes_de_revision": 9,
+  "owasp2025_sembradas": [
+    "A01:2025",
+    "A02:2025",
+    "A03:2025",
+    "A04:2025",
+    "A05:2025",
+    "A06:2025",
+    "A07:2025",
+    "A08:2025",
+    "A09:2025",
+    "A10:2025"
+  ],
+  "api2023_sembradas": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API7:2023",
+    "API8:2023"
+  ],
+  "owasp2025_detectadas": [
+    "A01:2025",
+    "A02:2025",
+    "A04:2025",
+    "A05:2025",
+    "A06:2025",
+    "A07:2025",
+    "A08:2025",
+    "A10:2025"
+  ],
+  "api2023_detectadas": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API7:2023",
+    "API8:2023"
+  ]
+}

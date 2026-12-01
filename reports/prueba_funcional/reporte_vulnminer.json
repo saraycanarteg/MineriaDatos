@@ -1,0 +1,2103 @@
+{
+  "herramienta": {
+    "nombre": "VulnMiner",
+    "version": "1.0.0",
+    "modelo": {
+      "deteccion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 10
+        },
+        "sobremuestreo": true
+      },
+      "tipificacion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 1
+        },
+        "sobremuestreo": false
+      },
+      "fecha_entrenamiento": "2026-11-30",
+      "umbral_vulnerable": 0.55,
+      "umbral_categoria": 0.55
+    }
+  },
+  "proyecto": {
+    "nombre": "proyecto-prueba",
+    "ruta": "C:\\Desarrollo\\DSS\\MineriaDatos\\ejemplos\\proyecto-prueba",
+    "fecha_analisis": "2026-11-30T20:20:38",
+    "estandares": [
+      "OWASP Top 10:2025",
+      "OWASP API Security Top 10:2023"
+    ],
+    "duracion_segundos": 0.24
+  },
+  "resumen": {
+    "microservicios": 4,
+    "archivos_analizados": 44,
+    "archivos_no_soportados": 0,
+    "fragmentos_analizados": 76,
+    "hallazgos": 28,
+    "por_severidad": {
+      "Critica": 3,
+      "Alta": 8,
+      "Media": 17
+    },
+    "por_estado": {
+      "Requiere verificacion": 11,
+      "Pendiente de revision": 17
+    }
+  },
+  "microservicios": [
+    {
+      "nombre": "api-gateway",
+      "ruta": "api-gateway",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "Express",
+        "Docker"
+      ],
+      "lenguajes": [
+        "JavaScript"
+      ],
+      "archivos_analizados": 7,
+      "fragmentos_analizados": 11,
+      "archivos_no_soportados": [],
+      "hallazgos": 4
+    },
+    {
+      "nombre": "order-service",
+      "ruta": "order-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 13,
+      "fragmentos_analizados": 21,
+      "archivos_no_soportados": [],
+      "hallazgos": 5
+    },
+    {
+      "nombre": "product-service",
+      "ruta": "product-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "Spring Boot",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Java"
+      ],
+      "archivos_analizados": 11,
+      "fragmentos_analizados": 19,
+      "archivos_no_soportados": [],
+      "hallazgos": 10
+    },
+    {
+      "nombre": "user-service",
+      "ruta": "user-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "NestJS",
+        "Docker"
+      ],
+      "lenguajes": [
+        "TypeScript"
+      ],
+      "archivos_analizados": 11,
+      "fragmentos_analizados": 23,
+      "archivos_no_soportados": [],
+      "hallazgos": 8
+    },
+    {
+      "nombre": "proyecto-prueba (raiz)",
+      "ruta": ".",
+      "es_raiz_del_proyecto": true,
+      "tecnologias": [],
+      "lenguajes": [],
+      "archivos_analizados": 2,
+      "fragmentos_analizados": 2,
+      "archivos_no_soportados": [],
+      "hallazgos": 1
+    }
+  ],
+  "categorias": {
+    "owasp2025": [
+      {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso",
+        "hallazgos": 4,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A02:2025",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A04:2025",
+        "nombre": "Fallas criptográficas",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A05:2025",
+        "nombre": "Inyección",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A06:2025",
+        "nombre": "Diseño inseguro",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A07:2025",
+        "nombre": "Fallas de autenticación",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A08:2025",
+        "nombre": "Fallas en la integridad del software o de los datos",
+        "hallazgos": 2,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A09:2025",
+        "nombre": "Fallas en el registro, alerta y monitoreo de seguridad",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A10:2025",
+        "nombre": "Manejo inadecuado de condiciones excepcionales",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      }
+    ],
+    "api2023": [
+      {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto",
+        "hallazgos": 3,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API2:2023",
+        "nombre": "Autenticación incorrecta",
+        "hallazgos": 2,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API3:2023",
+        "nombre": "Autorización incorrecta a nivel de propiedades del objeto",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API4:2023",
+        "nombre": "Consumo ilimitado de recursos",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API5:2023",
+        "nombre": "Autorización incorrecta a nivel de función",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API6:2023",
+        "nombre": "Acceso ilimitado a flujos de negocio sensibles",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Depende de la lógica de negocio; requiere análisis dinámico."
+      },
+      {
+        "codigo": "API7:2023",
+        "nombre": "Falsificación de solicitudes del lado del servidor",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API8:2023",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 1,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API9:2023",
+        "nombre": "Gestión inadecuada del inventario de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Es un problema de inventario y despliegue, no visible en un archivo aislado."
+      },
+      {
+        "codigo": "API10:2023",
+        "nombre": "Consumo inseguro de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Requiere conocer la confianza depositada en APIs de terceros."
+      }
+    ]
+  },
+  "aviso": "Los hallazgos son potenciales y deben verificarse. La confianza indica la certeza del modelo sobre la presencia del patrón, no la gravedad. Las categorías de autorización a nivel de objeto o función, lógica de negocio y monitoreo requieren validación dinámica o revisión manual.",
+  "hallazgos": [
+    {
+      "id": "VM-001",
+      "servicio": "order-service",
+      "archivo": "app/routers/reports.py",
+      "ruta_en_proyecto": "order-service/app/routers/reports.py",
+      "linea": 27,
+      "fragmento": {
+        "nombre": "restore_filters",
+        "linea_inicio": 25,
+        "linea_fin": 29
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Deserialización de datos no confiables",
+      "evidencia": {
+        "codigo": "filters = pickle.loads(base64.b64decode(blob))",
+        "contexto": [
+          {
+            "linea": 25,
+            "codigo": "@router.post(\"/filters/restore\")"
+          },
+          {
+            "linea": 26,
+            "codigo": "def restore_filters(blob: str, user: CurrentUser = Depends(get_current_user)):"
+          },
+          {
+            "linea": 27,
+            "codigo": "    filters = pickle.loads(base64.b64decode(blob))"
+          },
+          {
+            "linea": 28,
+            "codigo": "    log.info(\"filtros restaurados para %s\", user.id)"
+          },
+          {
+            "linea": 29,
+            "codigo": "    return {\"filters\": filters}"
+          }
+        ],
+        "patrones": [
+          "deserialización de datos",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "logging",
+          "router",
+          "%",
+          "user",
+          "apirouter api"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A08:2025",
+        "nombre": "Fallas en la integridad del software o de los datos"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-502",
+        "nombre": "Deserialization of Untrusted Data"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.827,
+      "confianza_categoria": 0.707,
+      "severidad": "Critica",
+      "justificacion_severidad": "Formatos como pickle o la serialización nativa de Java pueden ejecutar código al deserializar.",
+      "recomendacion": "Usar formatos de datos (JSON) con validación de esquema; si es imprescindible deserializar, usar listas blancas de clases (ObjectInputFilter) o yaml.safe_load.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-002",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/service/ProductService.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/service/ProductService.java",
+      "linea": 36,
+      "fragmento": {
+        "nombre": "searchByName",
+        "linea_inicio": 35,
+        "linea_fin": 38
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Consulta SQL construida con datos del usuario (inyección SQL)",
+      "evidencia": {
+        "codigo": "String sql = \"SELECT id, sku, name, price FROM products WHERE name ILIKE '%\" + term + \"%' ORDER BY \" + sortColumn;",
+        "contexto": [
+          {
+            "linea": 34,
+            "codigo": ""
+          },
+          {
+            "linea": 35,
+            "codigo": "    public List<Map<String, Object>> searchByName(String term, String sortColumn) {"
+          },
+          {
+            "linea": 36,
+            "codigo": "        String sql = \"SELECT id, sku, name, price FROM products WHERE name ILIKE '%\" + term + \"%' ORDER BY \" + sortColumn;"
+          },
+          {
+            "linea": 37,
+            "codigo": "        return jdbc.queryForList(sql);"
+          },
+          {
+            "linea": 38,
+            "codigo": "    }"
+          }
+        ],
+        "patrones": [
+          "consulta SQL construida dinámicamente",
+          "paginación"
+        ],
+        "terminos_relevantes": [
+          "%",
+          "springframework",
+          "org springframework",
+          "service",
+          "domain"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A05:2025",
+        "nombre": "Inyección"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-89",
+        "nombre": "SQL Injection"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.764,
+      "confianza_categoria": 0.86,
+      "severidad": "Critica",
+      "justificacion_severidad": "Permite leer, modificar o borrar datos de la base de datos y, en algunos motores, ejecutar comandos.",
+      "recomendacion": "Usar consultas parametrizadas (PreparedStatement, marcadores ?, :param o $1, QueryBuilder con parámetros, ORM) y nunca concatenar ni interpolar entradas en el SQL.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-003",
+      "servicio": "order-service",
+      "archivo": "app/security.py",
+      "ruta_en_proyecto": "order-service/app/security.py",
+      "linea": 16,
+      "fragmento": {
+        "nombre": "get_current_user",
+        "linea_inicio": 14,
+        "linea_fin": 19
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Token firmado aceptado sin verificar la firma",
+      "evidencia": {
+        "codigo": "claims = jwt.decode(credentials.credentials, options={\"verify_signature\": False})",
+        "contexto": [
+          {
+            "linea": 14,
+            "codigo": "def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)) -> CurrentUser:"
+          },
+          {
+            "linea": 15,
+            "codigo": "    try:"
+          },
+          {
+            "linea": 16,
+            "codigo": "        claims = jwt.decode(credentials.credentials, options={\"verify_signature\": False})"
+          },
+          {
+            "linea": 17,
+            "codigo": "    except jwt.PyJWTError:"
+          },
+          {
+            "linea": 18,
+            "codigo": "        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Token inválido\")"
+          }
+        ],
+        "patrones": [
+          "JWT sin verificar la firma"
+        ],
+        "terminos_relevantes": [
+          "depends",
+          "user",
+          "jwt",
+          "fastapi",
+          "unauthorized"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A04:2025",
+        "nombre": "Fallas criptográficas"
+      },
+      "api2023": {
+        "codigo": "API2:2023",
+        "nombre": "Autenticación incorrecta"
+      },
+      "cwe": {
+        "id": "CWE-347",
+        "nombre": "Improper Verification of Cryptographic Signature"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.613,
+      "confianza_categoria": 0.708,
+      "severidad": "Critica",
+      "justificacion_severidad": "Cualquiera puede fabricar un JWT con la identidad que quiera y suplantar a otro usuario.",
+      "recomendacion": "Verificar siempre la firma con la clave correcta y fijar la lista de algoritmos aceptados (parseClaimsJws, jwt.decode(..., algorithms=[...]) en Python, jwt.verify o JwtService.verify en Node; jwt.decode de jsonwebtoken no verifica la firma).",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-004",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductImageController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductImageController.java",
+      "linea": 24,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 31
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Ruta de archivo construida con datos del usuario (path traversal)",
+      "evidencia": {
+        "codigo": "public ResponseEntity<byte[]> image(@PathVariable String sku, @RequestParam String file) throws IOException {",
+        "contexto": [
+          {
+            "linea": 22,
+            "codigo": ""
+          },
+          {
+            "linea": 23,
+            "codigo": "    @GetMapping"
+          },
+          {
+            "linea": 24,
+            "codigo": "    public ResponseEntity<byte[]> image(@PathVariable String sku, @RequestParam String file) throws IOException {"
+          },
+          {
+            "linea": 25,
+            "codigo": "        Path image = Paths.get(imagesDir, sku, file);"
+          },
+          {
+            "linea": 26,
+            "codigo": "        if (!Files.exists(image)) {"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "lectura o escritura de archivos",
+          "parámetro en la ruta",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "catalog",
+          "image",
+          "requestparam request"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-22",
+        "nombre": "Path Traversal"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.874,
+      "confianza_categoria": 0.877,
+      "severidad": "Alta",
+      "justificacion_severidad": "Permite leer o escribir archivos fuera del directorio previsto, incluidos secretos y configuración.",
+      "recomendacion": "Normalizar la ruta (Path.resolve / getCanonicalPath) y comprobar que queda dentro del directorio base; usar listas blancas de nombres de archivo en lugar de rutas recibidas.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-005",
+      "servicio": "order-service",
+      "archivo": "app/routers/orders.py",
+      "ruta_en_proyecto": "order-service/app/routers/orders.py",
+      "linea": 51,
+      "fragmento": {
+        "nombre": "update_order",
+        "linea_inicio": 44,
+        "linea_fin": 53
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Asignación masiva de atributos del objeto",
+      "evidencia": {
+        "codigo": "setattr(order, field, value)",
+        "contexto": [
+          {
+            "linea": 49,
+            "codigo": "        raise HTTPException(status_code=404, detail=\"Pedido no encontrado\")"
+          },
+          {
+            "linea": 50,
+            "codigo": "    for field, value in changes.items():"
+          },
+          {
+            "linea": 51,
+            "codigo": "        setattr(order, field, value)"
+          },
+          {
+            "linea": 52,
+            "codigo": "    db.commit()"
+          },
+          {
+            "linea": 53,
+            "codigo": "    return order"
+          }
+        ],
+        "patrones": [
+          "asignación dinámica de atributos",
+          "parámetro en la ruta",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "logging",
+          "router",
+          "sqlalchemy",
+          "schemas import",
+          "from schemas"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A08:2025",
+        "nombre": "Fallas en la integridad del software o de los datos"
+      },
+      "api2023": {
+        "codigo": "API3:2023",
+        "nombre": "Autorización incorrecta a nivel de propiedades del objeto"
+      },
+      "cwe": {
+        "id": "CWE-915",
+        "nombre": "Mass Assignment"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.84,
+      "confianza_categoria": 0.692,
+      "severidad": "Alta",
+      "justificacion_severidad": "El cliente puede modificar campos que no debería (rol, saldo, propietario) enviándolos en la petición.",
+      "recomendacion": "Usar DTOs o esquemas con los campos permitidos explícitamente (extra='forbid', ValidationPipe con whitelist y forbidNonWhitelisted, additionalProperties: false en OpenAPI) y copiar solo esos campos a la entidad.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-006",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductController.java",
+      "linea": 27,
+      "fragmento": {
+        "nombre": "all",
+        "linea_inicio": 27,
+        "linea_fin": 30
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Recurso sin límite de tamaño o de uso",
+      "evidencia": {
+        "codigo": "@GetMapping",
+        "contexto": [
+          {
+            "linea": 25,
+            "codigo": "    }"
+          },
+          {
+            "linea": 26,
+            "codigo": ""
+          },
+          {
+            "linea": 27,
+            "codigo": "    @GetMapping"
+          },
+          {
+            "linea": 28,
+            "codigo": "    public List<Product> all() {"
+          },
+          {
+            "linea": 29,
+            "codigo": "        return repository.findAll();"
+          }
+        ],
+        "patrones": [
+          "consulta sin filtros (findAll / all)",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "service",
+          "param import",
+          "mapping"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A06:2025",
+        "nombre": "Diseño inseguro"
+      },
+      "api2023": {
+        "codigo": "API4:2023",
+        "nombre": "Consumo ilimitado de recursos"
+      },
+      "cwe": {
+        "id": "CWE-770",
+        "nombre": "Allocation of Resources Without Limits or Throttling"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.735,
+      "confianza_categoria": 0.824,
+      "severidad": "Alta",
+      "justificacion_severidad": "Permite agotar memoria, CPU o base de datos con peticiones grandes o masivas (denegación de servicio). Se eleva un nivel porque el fragmento define un endpoint REST accesible por red.",
+      "recomendacion": "Imponer límites: paginación con tamaño máximo, tamaño máximo de carga, timeouts y rate limiting.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-007",
+      "servicio": "api-gateway",
+      "archivo": "Dockerfile",
+      "ruta_en_proyecto": "api-gateway/Dockerfile",
+      "linea": 1,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 9
+      },
+      "tipo_archivo": "dockerfile",
+      "descripcion": "Contenedor ejecutado con privilegios innecesarios",
+      "evidencia": {
+        "codigo": "FROM node:latest",
+        "contexto": [
+          {
+            "linea": 1,
+            "codigo": "FROM node:latest"
+          },
+          {
+            "linea": 2,
+            "codigo": ""
+          },
+          {
+            "linea": 3,
+            "codigo": "WORKDIR /usr/src/gateway"
+          }
+        ],
+        "patrones": [
+          "imagen sin versión fija (latest)"
+        ],
+        "terminos_relevantes": [
+          "run",
+          "NUM cmd",
+          "js",
+          "node",
+          "cmd"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A02:2025",
+        "nombre": "Configuración de seguridad incorrecta"
+      },
+      "api2023": {
+        "codigo": "API8:2023",
+        "nombre": "Configuración de seguridad incorrecta"
+      },
+      "cwe": {
+        "id": "CWE-250",
+        "nombre": "Execution with Unnecessary Privileges"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.653,
+      "confianza_categoria": 0.75,
+      "severidad": "Alta",
+      "justificacion_severidad": "Si el servicio es comprometido, el atacante obtiene privilegios de root en el contenedor o el host.",
+      "recomendacion": "Definir un usuario sin privilegios (USER app), evitar privileged: true y el montaje de docker.sock, y usar no-new-privileges.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-008",
+      "servicio": "user-service",
+      "archivo": "src/users/users.controller.ts",
+      "ruta_en_proyecto": "user-service/src/users/users.controller.ts",
+      "linea": 22,
+      "fragmento": {
+        "nombre": "UsersController.findOne",
+        "linea_inicio": 21,
+        "linea_fin": 24
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Acceso a un objeto por su identificador sin verificar que pertenece al usuario (BOLA)",
+      "evidencia": {
+        "codigo": "findOne(@Param('id', ParseUUIDPipe) id: string) {",
+        "contexto": [
+          {
+            "linea": 20,
+            "codigo": ""
+          },
+          {
+            "linea": 21,
+            "codigo": "  @Get(':id')"
+          },
+          {
+            "linea": 22,
+            "codigo": "  findOne(@Param('id', ParseUUIDPipe) id: string) {"
+          },
+          {
+            "linea": 23,
+            "codigo": "    return this.users.findById(id);"
+          },
+          {
+            "linea": 24,
+            "codigo": "  }"
+          }
+        ],
+        "patrones": [
+          "guard o middleware de autenticación",
+          "lectura de datos de la petición",
+          "parámetro en la ruta",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "pipe",
+          "use",
+          "service",
+          "controller",
+          "jwt auth"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso"
+      },
+      "api2023": {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto"
+      },
+      "cwe": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.646,
+      "confianza_categoria": 0.846,
+      "severidad": "Alta",
+      "justificacion_severidad": "Permite leer o modificar recursos de otros usuarios cambiando el identificador de la petición.",
+      "recomendacion": "Filtrar cada consulta por el usuario autenticado (findByIdAndOwnerId, where: { id, ownerId: user.id }) o comprobar el propietario antes de devolver o modificar el recurso; responder 404 si no le pertenece.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-009",
+      "servicio": "user-service",
+      "archivo": "src/users/users.controller.ts",
+      "ruta_en_proyecto": "user-service/src/users/users.controller.ts",
+      "linea": 27,
+      "fragmento": {
+        "nombre": "UsersController.changeRole",
+        "linea_inicio": 26,
+        "linea_fin": 29
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Acceso a un objeto por su identificador sin verificar que pertenece al usuario (BOLA)",
+      "evidencia": {
+        "codigo": "changeRole(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeRoleDto) {",
+        "contexto": [
+          {
+            "linea": 25,
+            "codigo": ""
+          },
+          {
+            "linea": 26,
+            "codigo": "  @Patch(':id/role')"
+          },
+          {
+            "linea": 27,
+            "codigo": "  changeRole(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeRoleDto) {"
+          },
+          {
+            "linea": 28,
+            "codigo": "    return this.users.changeRole(id, dto.role);"
+          },
+          {
+            "linea": 29,
+            "codigo": "  }"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "guard o middleware de autenticación",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "pipe",
+          "use",
+          "service",
+          "controller",
+          "jwt auth"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso"
+      },
+      "api2023": {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto"
+      },
+      "cwe": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.613,
+      "confianza_categoria": 0.687,
+      "severidad": "Alta",
+      "justificacion_severidad": "Permite leer o modificar recursos de otros usuarios cambiando el identificador de la petición.",
+      "recomendacion": "Filtrar cada consulta por el usuario autenticado (findByIdAndOwnerId, where: { id, ownerId: user.id }) o comprobar el propietario antes de devolver o modificar el recurso; responder 404 si no le pertenece.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-010",
+      "servicio": "user-service",
+      "archivo": "src/users/users.controller.ts",
+      "ruta_en_proyecto": "user-service/src/users/users.controller.ts",
+      "linea": 16,
+      "fragmento": {
+        "nombre": "UsersController.updateMe",
+        "linea_inicio": 16,
+        "linea_fin": 19
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Acceso a un objeto por su identificador sin verificar que pertenece al usuario (BOLA)",
+      "evidencia": {
+        "codigo": "@Patch('me')",
+        "contexto": [
+          {
+            "linea": 14,
+            "codigo": "  }"
+          },
+          {
+            "linea": 15,
+            "codigo": ""
+          },
+          {
+            "linea": 16,
+            "codigo": "  @Patch('me')"
+          },
+          {
+            "linea": 17,
+            "codigo": "  updateMe(@Req() req, @Body() dto: UpdateProfileDto) {"
+          },
+          {
+            "linea": 18,
+            "codigo": "    return this.users.updateProfile(req.user.sub, dto);"
+          }
+        ],
+        "patrones": [
+          "guard o middleware de autenticación",
+          "lectura de datos de la petición",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "use",
+          "service",
+          "pipe",
+          "controller",
+          "jwt auth"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso"
+      },
+      "api2023": {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto"
+      },
+      "cwe": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.573,
+      "confianza_categoria": 0.858,
+      "severidad": "Alta",
+      "justificacion_severidad": "Permite leer o modificar recursos de otros usuarios cambiando el identificador de la petición.",
+      "recomendacion": "Filtrar cada consulta por el usuario autenticado (findByIdAndOwnerId, where: { id, ownerId: user.id }) o comprobar el propietario antes de devolver o modificar el recurso; responder 404 si no le pertenece.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-011",
+      "servicio": "user-service",
+      "archivo": "src/app.module.ts",
+      "ruta_en_proyecto": "user-service/src/app.module.ts",
+      "linea": 23,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 30
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Credencial o secreto escrito en el código o la configuración",
+      "evidencia": {
+        "codigo": "secret: 'tienda-users-jwt-2024',",
+        "contexto": [
+          {
+            "linea": 21,
+            "codigo": "    JwtModule.register({"
+          },
+          {
+            "linea": 22,
+            "codigo": "      global: true,"
+          },
+          {
+            "linea": 23,
+            "codigo": "      secret: 'tienda-users-jwt-2024',"
+          },
+          {
+            "linea": 24,
+            "codigo": "      signOptions: { expiresIn: '7d' },"
+          },
+          {
+            "linea": 25,
+            "codigo": "    }),"
+          }
+        ],
+        "patrones": [
+          "credencial o secreto literal"
+        ],
+        "terminos_relevantes": [
+          "feature",
+          "service",
+          "global",
+          "true",
+          "controller"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A07:2025",
+        "nombre": "Fallas de autenticación"
+      },
+      "api2023": {
+        "codigo": "API2:2023",
+        "nombre": "Autenticación incorrecta"
+      },
+      "cwe": {
+        "id": "CWE-798",
+        "nombre": "Use of Hard-coded Credentials"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.564,
+      "confianza_categoria": 0.897,
+      "severidad": "Alta",
+      "justificacion_severidad": "Cualquiera con acceso al repositorio o a la imagen obtiene la credencial.",
+      "recomendacion": "Leer los secretos de variables de entorno o de un gestor de secretos, y rotar la credencial expuesta.",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false
+    },
+    {
+      "id": "VM-012",
+      "servicio": "user-service",
+      "archivo": "src/auth/auth.service.ts",
+      "ruta_en_proyecto": "user-service/src/auth/auth.service.ts",
+      "linea": 16,
+      "fragmento": {
+        "nombre": "AuthService.digest",
+        "linea_inicio": 15,
+        "linea_fin": 17
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "return createHash('md5').update(password).digest('hex');",
+        "contexto": [
+          {
+            "linea": 14,
+            "codigo": ""
+          },
+          {
+            "linea": 15,
+            "codigo": "  private digest(password: string): string {"
+          },
+          {
+            "linea": 16,
+            "codigo": "    return createHash('md5').update(password).digest('hex');"
+          },
+          {
+            "linea": 17,
+            "codigo": "  }"
+          },
+          {
+            "linea": 18,
+            "codigo": ""
+          }
+        ],
+        "patrones": [
+          "algoritmo criptográfico o hash débil"
+        ],
+        "terminos_relevantes": [
+          "service",
+          "digest",
+          "user",
+          "jwt",
+          "md5"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-798",
+        "nombre": "Use of Hard-coded Credentials"
+      },
+      "confianza": 0.936,
+      "confianza_categoria": 0.321,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-013",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductController.java",
+      "linea": 37,
+      "fragmento": {
+        "nombre": "byCategory",
+        "linea_inicio": 37,
+        "linea_fin": 42
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@GetMapping(\"/category/{category}\")",
+        "contexto": [
+          {
+            "linea": 35,
+            "codigo": "    }"
+          },
+          {
+            "linea": 36,
+            "codigo": ""
+          },
+          {
+            "linea": 37,
+            "codigo": "    @GetMapping(\"/category/{category}\")"
+          },
+          {
+            "linea": 38,
+            "codigo": "    public Page<Product> byCategory(@PathVariable String category,"
+          },
+          {
+            "linea": 39,
+            "codigo": "                                    @RequestParam(defaultValue = \"0\") int page,"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "parámetro en la ruta",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "service",
+          "requestparam request",
+          "requestparam"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.925,
+      "confianza_categoria": 0.388,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-014",
+      "servicio": "proyecto-prueba (raiz)",
+      "archivo": "docker-compose.yml",
+      "ruta_en_proyecto": "docker-compose.yml",
+      "linea": 37,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 65
+      },
+      "tipo_archivo": "compose",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "POSTGRES_PASSWORD: Us3rs-db-2024",
+        "contexto": [
+          {
+            "linea": 35,
+            "codigo": "    environment:"
+          },
+          {
+            "linea": 36,
+            "codigo": "      POSTGRES_USER: users"
+          },
+          {
+            "linea": 37,
+            "codigo": "      POSTGRES_PASSWORD: Us3rs-db-2024"
+          },
+          {
+            "linea": 38,
+            "codigo": "    networks: [backend]"
+          },
+          {
+            "linea": 39,
+            "codigo": ""
+          }
+        ],
+        "patrones": [
+          "servidor OpenAPI publicado por HTTP",
+          "credencial o secreto literal"
+        ],
+        "terminos_relevantes": [
+          "NUM NUM",
+          "catalog",
+          "service",
+          "rs",
+          "run"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-798",
+        "nombre": "Use of Hard-coded Credentials"
+      },
+      "confianza": 0.909,
+      "confianza_categoria": 0.393,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-015",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductController.java",
+      "linea": 45,
+      "fragmento": {
+        "nombre": "search",
+        "linea_inicio": 44,
+        "linea_fin": 48
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "public List<Map<String, Object>> search(@RequestParam String q,",
+        "contexto": [
+          {
+            "linea": 43,
+            "codigo": ""
+          },
+          {
+            "linea": 44,
+            "codigo": "    @GetMapping(\"/search\")"
+          },
+          {
+            "linea": 45,
+            "codigo": "    public List<Map<String, Object>> search(@RequestParam String q,"
+          },
+          {
+            "linea": 46,
+            "codigo": "                                            @RequestParam(defaultValue = \"name\") String sort) {"
+          },
+          {
+            "linea": 47,
+            "codigo": "        return service.searchByName(q, sort);"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "q",
+          "service",
+          "search"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-79",
+        "nombre": "Cross-site Scripting"
+      },
+      "confianza": 0.901,
+      "confianza_categoria": 0.317,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-016",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductController.java",
+      "linea": 32,
+      "fragmento": {
+        "nombre": "bySku",
+        "linea_inicio": 32,
+        "linea_fin": 35
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@GetMapping(\"/{sku}\")",
+        "contexto": [
+          {
+            "linea": 30,
+            "codigo": "    }"
+          },
+          {
+            "linea": 31,
+            "codigo": ""
+          },
+          {
+            "linea": 32,
+            "codigo": "    @GetMapping(\"/{sku}\")"
+          },
+          {
+            "linea": 33,
+            "codigo": "    public Product bySku(@PathVariable String sku) {"
+          },
+          {
+            "linea": 34,
+            "codigo": "        return service.bySku(sku);"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "parámetro en la ruta",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "service",
+          "param import",
+          "mapping"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.875,
+      "confianza_categoria": 0.424,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-017",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/controller/ProductController.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/controller/ProductController.java",
+      "linea": 23,
+      "fragmento": {
+        "nombre": "ProductController",
+        "linea_inicio": 22,
+        "linea_fin": 25
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "this.service = service;",
+        "contexto": [
+          {
+            "linea": 21,
+            "codigo": ""
+          },
+          {
+            "linea": 22,
+            "codigo": "    public ProductController(ProductService service, ProductRepository repository) {"
+          },
+          {
+            "linea": 23,
+            "codigo": "        this.service = service;"
+          },
+          {
+            "linea": 24,
+            "codigo": "        this.repository = repository;"
+          },
+          {
+            "linea": 25,
+            "codigo": "    }"
+          }
+        ],
+        "patrones": [
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "springframework",
+          "org springframework",
+          "service",
+          "param import",
+          "service service"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.74,
+      "confianza_categoria": 0.288,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-018",
+      "servicio": "product-service",
+      "archivo": "src/main/resources/application.yml",
+      "ruta_en_proyecto": "product-service/src/main/resources/application.yml",
+      "linea": 10,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 17
+      },
+      "tipo_archivo": "yml",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "password: Cat4log!2024",
+        "contexto": [
+          {
+            "linea": 8,
+            "codigo": "    url: jdbc:postgresql://catalog-db:5432/catalog"
+          },
+          {
+            "linea": 9,
+            "codigo": "    username: catalog_app"
+          },
+          {
+            "linea": 10,
+            "codigo": "    password: Cat4log!2024"
+          },
+          {
+            "linea": 11,
+            "codigo": "  jpa:"
+          },
+          {
+            "linea": 12,
+            "codigo": "    hibernate:"
+          }
+        ],
+        "patrones": [
+          "credencial o secreto literal"
+        ],
+        "terminos_relevantes": [
+          "catalog",
+          "spring",
+          "service",
+          "dir",
+          "jdbc"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-798",
+        "nombre": "Use of Hard-coded Credentials"
+      },
+      "confianza": 0.734,
+      "confianza_categoria": 0.443,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-019",
+      "servicio": "user-service",
+      "archivo": "src/main.ts",
+      "ruta_en_proyecto": "user-service/src/main.ts",
+      "linea": 1,
+      "fragmento": {
+        "nombre": "nivel de modulo",
+        "linea_inicio": 13,
+        "linea_fin": 13
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "import { ValidationPipe } from '@nestjs/common';",
+        "contexto": [
+          {
+            "linea": 1,
+            "codigo": "import { ValidationPipe } from '@nestjs/common';"
+          },
+          {
+            "linea": 2,
+            "codigo": "import { NestFactory } from '@nestjs/core';"
+          },
+          {
+            "linea": 3,
+            "codigo": "import { AppModule } from './app.module';"
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "pipe",
+          "validationpipe validation",
+          "validationpipe",
+          "validation pipe",
+          "validation"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-915",
+        "nombre": "Mass Assignment"
+      },
+      "confianza": 0.673,
+      "confianza_categoria": 0.414,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-020",
+      "servicio": "api-gateway",
+      "archivo": "src/server.js",
+      "ruta_en_proyecto": "api-gateway/src/server.js",
+      "linea": 14,
+      "fragmento": {
+        "nombre": "nivel de modulo",
+        "linea_inicio": 11,
+        "linea_fin": 25
+      },
+      "tipo_archivo": "javascript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "app.use(cors());",
+        "contexto": [
+          {
+            "linea": 12,
+            "codigo": ""
+          },
+          {
+            "linea": 13,
+            "codigo": "app.use(helmet());"
+          },
+          {
+            "linea": 14,
+            "codigo": "app.use(cors());"
+          },
+          {
+            "linea": 15,
+            "codigo": "app.use(morgan('combined'));"
+          },
+          {
+            "linea": 16,
+            "codigo": "app.use(express.json({ limit: '200kb' }));"
+          }
+        ],
+        "patrones": [
+          "CORS abierto a cualquier origen",
+          "guard o middleware de autenticación",
+          "paginación"
+        ],
+        "terminos_relevantes": [
+          "use",
+          "routes",
+          "app use",
+          "true",
+          "service"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-942",
+        "nombre": "Permissive Cross-domain Policy"
+      },
+      "confianza": 0.671,
+      "confianza_categoria": 0.521,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-021",
+      "servicio": "user-service",
+      "archivo": "src/auth/auth.controller.ts",
+      "ruta_en_proyecto": "user-service/src/auth/auth.controller.ts",
+      "linea": 23,
+      "fragmento": {
+        "nombre": "AuthController.login",
+        "linea_inicio": 23,
+        "linea_fin": 27
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@Post('login')",
+        "contexto": [
+          {
+            "linea": 21,
+            "codigo": "  constructor(private readonly auth: AuthService) {}"
+          },
+          {
+            "linea": 22,
+            "codigo": ""
+          },
+          {
+            "linea": 23,
+            "codigo": "  @Post('login')"
+          },
+          {
+            "linea": 24,
+            "codigo": "  @HttpCode(200)"
+          },
+          {
+            "linea": 25,
+            "codigo": "  login(@Body() body: LoginDto) {"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "service",
+          "controller",
+          "login dto",
+          "post login",
+          "authservice auth"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-778",
+        "nombre": "Insufficient Logging"
+      },
+      "confianza": 0.652,
+      "confianza_categoria": 0.505,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-022",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/exception/ApiExceptionHandler.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/exception/ApiExceptionHandler.java",
+      "linea": 21,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 24
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "\"error\", ex.getMessage(),",
+        "contexto": [
+          {
+            "linea": 19,
+            "codigo": "        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("
+          },
+          {
+            "linea": 20,
+            "codigo": "                \"timestamp\", Instant.now().toString(),"
+          },
+          {
+            "linea": 21,
+            "codigo": "                \"error\", ex.getMessage(),"
+          },
+          {
+            "linea": 22,
+            "codigo": "                \"trace\", trace.toString()));"
+          },
+          {
+            "linea": 23,
+            "codigo": "    }"
+          }
+        ],
+        "patrones": [
+          "detalle de excepción expuesto"
+        ],
+        "terminos_relevantes": [
+          "handler",
+          "print",
+          "springframework",
+          "org springframework",
+          "message"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-209",
+        "nombre": "Error Message Containing Sensitive Information"
+      },
+      "confianza": 0.638,
+      "confianza_categoria": 0.501,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-023",
+      "servicio": "api-gateway",
+      "archivo": "src/routes/proxy.js",
+      "ruta_en_proyecto": "api-gateway/src/routes/proxy.js",
+      "linea": 7,
+      "fragmento": {
+        "nombre": "GET /",
+        "linea_inicio": 7,
+        "linea_fin": 19
+      },
+      "tipo_archivo": "javascript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "router.get('/', async (req, res) => {",
+        "contexto": [
+          {
+            "linea": 5,
+            "codigo": ""
+          },
+          {
+            "linea": 6,
+            "codigo": "// Devuelve el título y la imagen de una página para mostrar la vista previa de un enlace"
+          },
+          {
+            "linea": 7,
+            "codigo": "router.get('/', async (req, res) => {"
+          },
+          {
+            "linea": 8,
+            "codigo": "  const target = req.query.link;"
+          },
+          {
+            "linea": 9,
+            "codigo": "  if (!target) {"
+          }
+        ],
+        "patrones": [
+          "evaluación dinámica de código",
+          "lectura de datos de la petición",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "axios",
+          "router",
+          "message",
+          "router router",
+          "query"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-94",
+        "nombre": "Code Injection"
+      },
+      "confianza": 0.598,
+      "confianza_categoria": 0.468,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-024",
+      "servicio": "product-service",
+      "archivo": "src/main/java/com/shop/product/ProductServiceApplication.java",
+      "ruta_en_proyecto": "product-service/src/main/java/com/shop/product/ProductServiceApplication.java",
+      "linea": 4,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 12
+      },
+      "tipo_archivo": "java",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "import org.springframework.boot.autoconfigure.SpringBootApplication;",
+        "contexto": [
+          {
+            "linea": 2,
+            "codigo": ""
+          },
+          {
+            "linea": 3,
+            "codigo": "import org.springframework.boot.SpringApplication;"
+          },
+          {
+            "linea": 4,
+            "codigo": "import org.springframework.boot.autoconfigure.SpringBootApplication;"
+          },
+          {
+            "linea": 5,
+            "codigo": ""
+          },
+          {
+            "linea": 6,
+            "codigo": "@SpringBootApplication"
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "spring",
+          "springframework",
+          "org springframework",
+          "service",
+          "run"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.598,
+      "confianza_categoria": 0.117,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-025",
+      "servicio": "order-service",
+      "archivo": "app/models.py",
+      "ruta_en_proyecto": "order-service/app/models.py",
+      "linea": 16,
+      "fragmento": {
+        "nombre": "Order",
+        "linea_inicio": 10,
+        "linea_fin": 20
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "total: Mapped[Decimal] = mapped_column(Numeric(10, 2))",
+        "contexto": [
+          {
+            "linea": 14,
+            "codigo": "    customer_id: Mapped[str] = mapped_column(String(36), index=True)"
+          },
+          {
+            "linea": 15,
+            "codigo": "    status: Mapped[str] = mapped_column(String(20), default=\"pending\")"
+          },
+          {
+            "linea": 16,
+            "codigo": "    total: Mapped[Decimal] = mapped_column(Numeric(10, 2))"
+          },
+          {
+            "linea": 17,
+            "codigo": "    discount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0)"
+          },
+          {
+            "linea": 18,
+            "codigo": "    shipping_address: Mapped[str] = mapped_column(String(255))"
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "NUM NUM",
+          "default",
+          "sqlalchemy",
+          "true",
+          "index"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.597,
+      "confianza_categoria": 0.142,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-026",
+      "servicio": "api-gateway",
+      "archivo": "openapi.json",
+      "ruta_en_proyecto": "api-gateway/openapi.json",
+      "linea": 15,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 35
+      },
+      "tipo_archivo": "openapi",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "\"security\": [],",
+        "contexto": [
+          {
+            "linea": 13,
+            "codigo": "    \"/health\": {"
+          },
+          {
+            "linea": 14,
+            "codigo": "      \"get\": {"
+          },
+          {
+            "linea": 15,
+            "codigo": "        \"security\": [],"
+          },
+          {
+            "linea": 16,
+            "codigo": "        \"summary\": \"Estado del gateway\","
+          },
+          {
+            "linea": 17,
+            "codigo": "        \"responses\": { \"200\": { \"description\": \"OK\" } }"
+          }
+        ],
+        "patrones": [
+          "operación OpenAPI con security vacío",
+          "servidor OpenAPI publicado por HTTP",
+          "campo de tipo cadena o lista en el esquema"
+        ],
+        "terminos_relevantes": [
+          "t",
+          "api",
+          "query",
+          "true",
+          "format"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-770",
+        "nombre": "Allocation of Resources Without Limits or Throttling"
+      },
+      "confianza": 0.577,
+      "confianza_categoria": 0.37,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-027",
+      "servicio": "user-service",
+      "archivo": "src/auth/auth.controller.ts",
+      "ruta_en_proyecto": "user-service/src/auth/auth.controller.ts",
+      "linea": 29,
+      "fragmento": {
+        "nombre": "AuthController.register",
+        "linea_inicio": 29,
+        "linea_fin": 32
+      },
+      "tipo_archivo": "typescript",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@Post('register')",
+        "contexto": [
+          {
+            "linea": 27,
+            "codigo": "  }"
+          },
+          {
+            "linea": 28,
+            "codigo": ""
+          },
+          {
+            "linea": 29,
+            "codigo": "  @Post('register')"
+          },
+          {
+            "linea": 30,
+            "codigo": "  register(@Body() body: RegisterDto) {"
+          },
+          {
+            "linea": 31,
+            "codigo": "    return this.auth.register(body.email, body.password, body.fullName);"
+          }
+        ],
+        "patrones": [
+          "lectura de datos de la petición",
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "service",
+          "controller",
+          "authservice auth",
+          "authservice",
+          "auth controller"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-778",
+        "nombre": "Insufficient Logging"
+      },
+      "confianza": 0.576,
+      "confianza_categoria": 0.372,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    },
+    {
+      "id": "VM-028",
+      "servicio": "order-service",
+      "archivo": "app/database.py",
+      "ruta_en_proyecto": "order-service/app/database.py",
+      "linea": 14,
+      "fragmento": {
+        "nombre": "get_db",
+        "linea_inicio": 14,
+        "linea_fin": 19
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "def get_db():",
+        "contexto": [
+          {
+            "linea": 12,
+            "codigo": ""
+          },
+          {
+            "linea": 13,
+            "codigo": ""
+          },
+          {
+            "linea": 14,
+            "codigo": "def get_db():"
+          },
+          {
+            "linea": 15,
+            "codigo": "    db = SessionLocal()"
+          },
+          {
+            "linea": 16,
+            "codigo": "    try:"
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "sqlalchemy",
+          "true",
+          "session",
+          "get db",
+          "get_db get"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-639",
+        "nombre": "Authorization Bypass Through User-Controlled Key"
+      },
+      "confianza": 0.569,
+      "confianza_categoria": 0.21,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true
+    }
+  ]
+}
