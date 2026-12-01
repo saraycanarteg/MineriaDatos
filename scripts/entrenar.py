@@ -3,6 +3,9 @@ Fase 4 (Model): entrenamiento, comparación y selección de modelos.
 
 Procedimiento:
 
+  0. Se verifica el peso del bloque de indicadores de seguridad (adoptado en
+     la Tarea 1): se comparan w = 1, 2, 4, 8 junto con C, con validación
+     cruzada agrupada de la regresión logística de detección sobre train.
   1. Se ajustan los hiperparámetros de tres algoritmos (regresión logística,
      SVM lineal y Random Forest) con búsqueda en rejilla y validación cruzada
      de 5 particiones sobre train, agrupando por `grupo` para que las variantes
@@ -37,7 +40,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, f1_score, hamming_loss, precision_score,
                              recall_score, roc_auc_score)
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, cross_val_score
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.svm import LinearSVC
 
@@ -88,6 +91,39 @@ def matriz_etiquetas(df):
         for etiqueta in filter(None, e.split(";")):
             Y.loc[i, etiqueta] = 1
     return Y
+
+
+def columnas_indicadores():
+    """Posición de las columnas de indicadores en X y peso con que las generó el preprocesador."""
+    pre = joblib.load(MODELOS / "preprocesador.joblib")
+    return pre.output_indices_["ind"], (pre.transformer_weights or {}).get("ind", 1)
+
+
+def reponderar(X, columnas, factor):
+    """Multiplica las columnas indicadas por `factor` (para probar otros pesos sin reprocesar)."""
+    escala = np.ones(X.shape[1])
+    escala[columnas] = factor
+    return sparse.csr_matrix(X @ sparse.diags(escala))
+
+
+def comparar_pesos_indicadores(X, d, pesos=(1, 2, 4, 8), valores_c=(1, 10, 100)):
+    """
+    Paso 0. Validación cruzada agrupada de la detección con regresión logística
+    para cada combinación de peso de indicadores y C, como en la Tarea 1. Las
+    matrices ya traen el peso del preprocesador; aquí se reescalan para probar
+    los demás. Random Forest no se incluye porque es invariante a la escala.
+    """
+    columnas, actual = columnas_indicadores()
+    filas = []
+    for w in pesos:
+        Xw = reponderar(X, columnas, w / actual)
+        for c in valores_c:
+            lr = LogisticRegression(C=c, max_iter=5000, class_weight="balanced", random_state=SEMILLA)
+            cv = cross_val_score(lr, Xw, d["vulnerable"], groups=d["grupo"], cv=validacion_cruzada(),
+                                 scoring="f1", n_jobs=-1)
+            filas.append({"peso": w, "C": c, "f1_cv": cv.mean(), "desv": cv.std(), "en_uso": w == actual})
+    tabla = pd.DataFrame(filas).sort_values("f1_cv", ascending=False).reset_index(drop=True)
+    return tabla, actual
 
 
 # ---------------------------------------------------------------------------
@@ -286,6 +322,14 @@ def seleccionar(datos, verbose=False):
     mapeo = cargar_mapeo()
     mostrar = print if verbose else (lambda *a, **k: None)
 
+    # 0. Peso del bloque de indicadores
+    tabla_pesos, peso = comparar_pesos_indicadores(X_tr, d_tr)
+    mostrar(f"Peso de los indicadores (en uso: {peso})\n", tabla_pesos.round(3).to_string(), "\n")
+    mejor_peso = int(tabla_pesos.iloc[0]["peso"])
+    if mejor_peso != peso:
+        mostrar(f"AVISO: la validación cruzada prefiere peso {mejor_peso}; cambiar PESO_INDICADORES en "
+                "vulnminer/features.py y volver a ejecutar preprocesar.py")
+
     # 1-2. Detección (binaria)
     tabla_bin, modelos_bin, busq_bin = comparar_algoritmos(
         X_tr, d_tr["vulnerable"], d_tr["grupo"], X_va, d_va["vulnerable"], "f1", binario=True)
@@ -353,6 +397,7 @@ def seleccionar(datos, verbose=False):
     mostrar("Estrategias de asignación de etiquetas\n", tabla_estrategias.to_string(), "\n")
 
     return {
+        "tabla_pesos": tabla_pesos, "peso_indicadores": peso,
         "tabla_bin": tabla_bin, "modelos_bin": modelos_bin, "busq_bin": busq_bin, "mejor_bin": mejor_bin,
         "tabla_cwe": tabla_cwe, "modelos_cwe": modelos_cwe, "busq_cwe": busq_cwe, "mejor_cwe": mejor_cwe,
         "hp_bin": hp_bin, "hp_cwe": hp_cwe, "base_bin": base_bin, "base_cwe": base_cwe,
@@ -381,6 +426,7 @@ def entrenar_final(datos, sel):
 
     metadatos = {
         "fecha_entrenamiento": date.today().isoformat(),
+        "peso_indicadores": sel["peso_indicadores"],
         "deteccion": {"algoritmo": sel["mejor_bin"], "hiperparametros": sel["hp_bin"],
                       "sobremuestreo": sel["usar_bal"]["deteccion"]},
         "tipificacion": {"algoritmo": sel["mejor_cwe"], "hiperparametros": sel["hp_cwe"],
@@ -398,6 +444,7 @@ def entrenar_final(datos, sel):
 
     a_json = lambda t: json.loads(t.to_json(orient="records"))
     resultados = {
+        "peso_indicadores": a_json(sel["tabla_pesos"]),
         "deteccion": a_json(sel["tabla_bin"]),
         "tipificacion": a_json(sel["tabla_cwe"]),
         "sobremuestreo": a_json(sel["tabla_bal"]),
