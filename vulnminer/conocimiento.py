@@ -38,13 +38,15 @@ CONOCIMIENTO = {
     "CWE-639": _c(
         "Acceso a un objeto por su identificador sin verificar que pertenece al usuario (BOLA)", "Alta",
         "Permite leer o modificar recursos de otros usuarios cambiando el identificador de la petición.",
-        "Filtrar cada consulta por el usuario autenticado (findByIdAndOwnerId) o comprobar el propietario "
-        "antes de devolver o modificar el recurso; responder 404 si no le pertenece.", revision_manual=True),
+        "Filtrar cada consulta por el usuario autenticado (findByIdAndOwnerId, where: { id, ownerId: user.id }) "
+        "o comprobar el propietario antes de devolver o modificar el recurso; responder 404 si no le pertenece.",
+        revision_manual=True),
     "CWE-285": _c(
         "Operación privilegiada sin control de rol (autorización a nivel de función)", "Alta",
         "Un usuario sin privilegios puede ejecutar funciones administrativas.",
-        "Proteger el endpoint con el rol requerido (@PreAuthorize(\"hasRole('ADMIN')\"), dependencia "
-        "require_role) y denegar por defecto.", revision_manual=True),
+        "Proteger el endpoint con el rol requerido (@PreAuthorize(\"hasRole('ADMIN')\") en Spring, dependencia "
+        "require_role en FastAPI, @Roles('admin') con RolesGuard en NestJS, middleware de autorización en "
+        "Express) y denegar por defecto.", revision_manual=True),
     "CWE-918": _c(
         "Petición saliente a una URL controlada por el usuario (SSRF)", "Alta",
         "Permite alcanzar servicios internos del clúster, metadatos de la nube o puertos no expuestos.",
@@ -96,22 +98,29 @@ CONOCIMIENTO = {
         "Generador de números aleatorios no criptográfico", "Media",
         "Los valores de java.util.Random o random son predecibles si se usan para tokens o identificadores.",
         "Usar SecureRandom en Java o el módulo secrets en Python para cualquier valor de seguridad."),
+    "CWE-319": _c(
+        "Comunicación en texto plano (HTTP sin TLS)", "Media",
+        "Los datos y tokens que viajan por HTTP pueden leerse o modificarse en tránsito.",
+        "Publicar el API solo por HTTPS (servers con https:// en la definición OpenAPI), redirigir HTTP a "
+        "HTTPS y activar HSTS."),
     "CWE-347": _c(
         "Token firmado aceptado sin verificar la firma", "Critica",
         "Cualquiera puede fabricar un JWT con la identidad que quiera y suplantar a otro usuario.",
         "Verificar siempre la firma con la clave correcta y fijar la lista de algoritmos aceptados "
-        "(parseClaimsJws / jwt.decode(..., algorithms=[...]))."),
+        "(parseClaimsJws, jwt.decode(..., algorithms=[...]) en Python, jwt.verify o JwtService.verify en Node; "
+        "jwt.decode de jsonwebtoken no verifica la firma)."),
     # -------------------------------------------------------------- A05
     "CWE-89": _c(
         "Consulta SQL construida con datos del usuario (inyección SQL)", "Critica",
         "Permite leer, modificar o borrar datos de la base de datos y, en algunos motores, ejecutar comandos.",
-        "Usar consultas parametrizadas (PreparedStatement, marcadores ? o :param, ORM) y nunca concatenar "
-        "entradas en el SQL."),
+        "Usar consultas parametrizadas (PreparedStatement, marcadores ?, :param o $1, QueryBuilder con "
+        "parámetros, ORM) y nunca concatenar ni interpolar entradas en el SQL."),
     "CWE-78": _c(
         "Comando del sistema construido con datos del usuario (inyección de comandos)", "Critica",
         "Permite ejecutar comandos arbitrarios en el contenedor del servicio.",
-        "Evitar la shell: pasar el comando como lista de argumentos, validar la entrada con una lista blanca "
-        "y, si es posible, usar una API en lugar de un comando externo."),
+        "Evitar la shell: pasar el comando como lista de argumentos (ProcessBuilder, subprocess sin shell, "
+        "execFile), validar la entrada con una lista blanca y, si es posible, usar una API en lugar de un "
+        "comando externo."),
     "CWE-79": _c(
         "Salida HTML con datos del usuario sin codificar (XSS)", "Alta",
         "Permite ejecutar scripts en el navegador de otros usuarios y robar sus sesiones.",
@@ -147,6 +156,11 @@ CONOCIMIENTO = {
         "Permite acceder al servicio sin credenciales válidas o con credenciales de otro usuario.",
         "Delegar la autenticación en un mecanismo estándar (Spring Security, OAuth2) y verificar la "
         "identidad en cada petición."),
+    "CWE-306": _c(
+        "Operación sensible sin autenticación", "Alta",
+        "La operación puede invocarse sin identificar al usuario, lo que expone datos o acciones a cualquiera.",
+        "Declarar un esquema de seguridad (securitySchemes) y exigirlo de forma global o en cada operación; "
+        "dejar sin autenticación solo los endpoints públicos justificados (login, health)."),
     "CWE-798": _c(
         "Credencial o secreto escrito en el código o la configuración", "Alta",
         "Cualquiera con acceso al repositorio o a la imagen obtiene la credencial.",
@@ -154,7 +168,8 @@ CONOCIMIENTO = {
     "CWE-307": _c(
         "Autenticación sin límite de intentos", "Alta",
         "Permite ataques de fuerza bruta o credential stuffing contra las cuentas.",
-        "Limitar intentos por usuario e IP (rate limiting, bloqueo temporal) y registrar los fallos.",
+        "Limitar intentos por usuario e IP (rate limiting, bloqueo temporal; @Throttle en NestJS, "
+        "express-rate-limit, slowapi) y registrar los fallos.",
         revision_manual=True),
     # -------------------------------------------------------------- A08
     "CWE-502": _c(
@@ -165,8 +180,9 @@ CONOCIMIENTO = {
     "CWE-915": _c(
         "Asignación masiva de atributos del objeto", "Alta",
         "El cliente puede modificar campos que no debería (rol, saldo, propietario) enviándolos en la petición.",
-        "Usar DTOs o esquemas con los campos permitidos explícitamente (extra='forbid') y copiar solo esos "
-        "campos a la entidad.", revision_manual=True),
+        "Usar DTOs o esquemas con los campos permitidos explícitamente (extra='forbid', ValidationPipe con "
+        "whitelist y forbidNonWhitelisted, additionalProperties: false en OpenAPI) y copiar solo esos campos "
+        "a la entidad.", revision_manual=True),
     # -------------------------------------------------------------- A09
     "CWE-117": _c(
         "Datos del usuario escritos en el log sin neutralizar", "Media",
@@ -204,7 +220,8 @@ PENDIENTE = {
     "revision_manual": True,
 }
 
-TIPOS_CONFIGURACION = {"yml", "properties", "dockerfile", "compose", "pom", "requirements"}
+TIPOS_CONFIGURACION = {"yml", "properties", "dockerfile", "compose", "pom", "requirements", "package",
+                       "openapi"}
 
 
 def info(cwe):

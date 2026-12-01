@@ -80,6 +80,23 @@ DESCRIPCION_INDICADORES = {
     "imagen_sin_version": "imagen sin versión fija (latest)",
     "endurecimiento_contenedor": "endurecimiento del contenedor",
     "dependencias_declaradas": "dependencias declaradas con versión",
+    "sql_placeholder": "marcador de parámetro SQL (?, :param, $1)",
+    "comando_sin_shell": "comando como lista de argumentos, sin shell",
+    "xml_seguro": "parser XML con entidades externas desactivadas",
+    "guardia_autenticacion": "guard o middleware de autenticación",
+    "jwt_verificado": "JWT con verificación de firma",
+    "validacion_tipo": "conversión o validación de tipo del parámetro",
+    "api_esquema_seguridad": "esquema de seguridad declarado en OpenAPI",
+    "api_seguridad_vacia": "operación OpenAPI con security vacío",
+    "api_scopes": "scopes o roles exigidos en OpenAPI",
+    "api_servidor_http": "servidor OpenAPI publicado por HTTP",
+    "api_esquema_texto": "campo de tipo cadena o lista en el esquema",
+    "api_limite_esquema": "límites declarados en el esquema (maxLength, maxItems, maximum)",
+    "api_propiedades_abiertas": "esquema que acepta propiedades adicionales",
+    "api_propiedades_protegidas": "esquema cerrado o con campos de solo lectura",
+    "ruta_administrativa": "ruta administrativa",
+    "acceso_archivo": "lectura o escritura de archivos",
+    "ruta_normalizada": "ruta normalizada o confinada al directorio base",
 }
 
 
@@ -89,6 +106,21 @@ def _legible(nombre):
     return nombre.replace("tfidf__", "")
 
 
+def coeficientes_lineales(clf):
+    """
+    Coeficientes de un clasificador lineal. Si el clasificador está calibrado
+    (SVM lineal con CalibratedClassifierCV), se promedian los de los modelos
+    internos: la calibración sigmoide es una función creciente de la decisión
+    lineal, así que el signo y el orden de las contribuciones se conservan.
+    """
+    coef = getattr(clf, "coef_", None)
+    if coef is None and hasattr(clf, "calibrated_classifiers_"):
+        internos = [getattr(c.estimator, "coef_", None) for c in clf.calibrated_classifiers_]
+        if internos and all(c is not None for c in internos):
+            coef = np.mean(internos, axis=0)
+    return None if coef is None else np.asarray(coef)[0]
+
+
 class Localizador:
     """Usa los coeficientes del clasificador de detección para explicar y ubicar cada hallazgo."""
 
@@ -96,8 +128,7 @@ class Localizador:
         self.modelo = modelo
         nombres = modelo.preprocesador.get_feature_names_out()
         self.nombres = np.array(nombres)
-        coef = getattr(modelo.clf_vulnerable, "coef_", None)
-        self.coef = coef[0] if coef is not None else None
+        self.coef = coeficientes_lineales(modelo.clf_vulnerable)
         self.es_tipo = np.array([n.startswith("tipo__") for n in nombres])
         self.es_ind = np.array([n.startswith("ind__") for n in nombres])
 

@@ -1,20 +1,20 @@
 {
-  "registros_iniciales": 1541,
+  "registros_iniciales": 2383,
   "descartados_por_validacion": 0,
   "descartados_por_conflicto_de_etiqueta": 0,
   "duplicados_tras_normalizar": 0,
-  "registros_finales": 1541,
+  "registros_finales": 2383,
   "por_particion": {
-    "train": 1031,
-    "val": 247,
-    "test": 263
+    "train": 1630,
+    "val": 368,
+    "test": 385
   },
   "caracteristicas_por_bloque": {
     "tfidf": 5000,
-    "ind": 46,
-    "tipo": 8
+    "ind": 63,
+    "tipo": 12
   },
-  "caracteristicas_totales": 5054,
-  "minimo_por_estrato_tras_balanceo": 17,
-  "train_balanceado": 1177
+  "caracteristicas_totales": 5075,
+  "minimo_por_estrato_tras_balanceo": 31,
+  "train_balanceado": 1829
 }

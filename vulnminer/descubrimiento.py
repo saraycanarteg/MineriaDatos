@@ -23,10 +23,17 @@ IGNORAR = {
     "__pycache__", ".idea", ".vscode", ".mvn", ".gradle", ".pytest_cache", ".mypy_cache", "coverage",
     "site-packages", ".tox", "reportes",
 }
-NO_SOPORTADOS = {".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
-                 ".go": "Go", ".kt": "Kotlin", ".cs": "C#", ".rb": "Ruby", ".php": "PHP"}
-LENGUAJE = {"java": "Java", "python": "Python"}
-_RUTA_TEST = re.compile(r"(^|/)(src/test|tests?|__tests__)(/|$)|(^|/)test_[^/]*\.py$|Tests?\.java$")
+NO_SOPORTADOS = {".go": "Go", ".kt": "Kotlin", ".cs": "C#", ".rb": "Ruby", ".php": "PHP"}
+LENGUAJE = {"java": "Java", "python": "Python", "typescript": "TypeScript", "javascript": "JavaScript"}
+_RUTA_TEST = re.compile(r"(^|/)(src/test|tests?|__tests__|e2e)(/|$)|(^|/)test_[^/]*\.py$|Tests?\.java$|"
+                        r"\.(spec|test|e2e-spec)\.[cm]?[jt]sx?$")
+# archivos de herramientas de construcción o generados, que no son código del servicio
+_JS_EXCLUIDOS = re.compile(r"\.d\.ts$|\.min\.js$|^\.?\w*rc\.[cm]?js$|"
+                           r"^(jest|webpack|vite|vitest|rollup|babel|eslint|prettier|tailwind|postcss|karma|"
+                           r"next|nuxt|tsup|commitlint|lint-staged|nodemon|playwright|cypress)\b[\w.-]*\.[cm]?[jt]s$")
+_NOMBRE_OPENAPI = re.compile(r"^(openapi|swagger|api-docs|api-spec|apispec)[\w.-]*\.(ya?ml|json)$|"
+                             r"\.(openapi|swagger)\.(ya?ml|json)$")
+_CONTENIDO_OPENAPI = re.compile(r"^\s*[\"']?(openapi|swagger)[\"']?\s*:\s*[\"']?\d", re.MULTILINE)
 MAX_BYTES = 1_000_000
 
 
@@ -34,7 +41,8 @@ MAX_BYTES = 1_000_000
 class Archivo:
     ruta: Path              # absoluta
     relativa: str           # relativa a la raíz del servicio, con '/'
-    tipo_archivo: str       # java, python, yml, properties, dockerfile, compose, pom, requirements
+    tipo_archivo: str       # java, python, typescript, javascript, yml, properties, dockerfile,
+                            # compose, pom, requirements, package, openapi
 
 
 @dataclass
@@ -48,6 +56,15 @@ class Microservicio:
     no_soportados: list = field(default_factory=list)
 
 
+def _es_openapi(ruta: Path):
+    """Reconoce una definición OpenAPI/Swagger por su contenido (primeros 4 KB)."""
+    try:
+        with open(ruta, encoding="utf-8", errors="ignore") as f:
+            return bool(_CONTENIDO_OPENAPI.search(f.read(4096)))
+    except OSError:
+        return False
+
+
 def tipo_de_archivo(ruta: Path):
     """Tipo de archivo que entiende el modelo, o None si no se analiza."""
     nombre = ruta.name.lower()
@@ -56,18 +73,30 @@ def tipo_de_archivo(ruta: Path):
         return "java"
     if sufijo == ".py":
         return "python"
+    if sufijo in (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"):
+        if _JS_EXCLUIDOS.search(nombre):
+            return None
+        return "typescript" if "ts" in sufijo else "javascript"
     if nombre == "dockerfile" or nombre.startswith("dockerfile.") or nombre.endswith(".dockerfile"):
         return "dockerfile"
     if nombre == "pom.xml":
         return "pom"
+    if nombre == "package.json":
+        return "package"
     if re.fullmatch(r"requirements[\w.-]*\.txt", nombre):
         return "requirements"
+    if _NOMBRE_OPENAPI.search(nombre):
+        return "openapi"
     if sufijo in (".yml", ".yaml"):
         if nombre.startswith(("docker-compose", "compose")):
             return "compose"
-        if nombre.startswith(("application", "bootstrap", "openapi", "swagger", "api")):
+        if _es_openapi(ruta):
+            return "openapi"
+        if nombre.startswith(("application", "bootstrap")):
             return "yml"
         return None
+    if sufijo == ".json" and nombre not in ("package-lock.json", "tsconfig.json") and _es_openapi(ruta):
+        return "openapi"
     if sufijo == ".properties" and nombre.startswith(("application", "bootstrap")):
         return "properties"
     return None

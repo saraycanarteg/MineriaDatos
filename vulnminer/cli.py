@@ -43,7 +43,7 @@ def _parser():
                       help="formatos de reporte: json, html (por defecto, ambos)")
     scan.add_argument("--output", default="./reportes", help="carpeta de los reportes (por defecto, ./reportes)")
     scan.add_argument("--threshold", type=float, default=None,
-                      help="umbral de probabilidad para reportar un hallazgo (por defecto, el del modelo: 0.40)")
+                      help="umbral de probabilidad para reportar un hallazgo (por defecto, el guardado en el modelo)")
     scan.add_argument("--include-tests", action="store_true", help="analizar también el código de pruebas")
     scan.add_argument("--max-console", type=int, default=20,
                       help="número máximo de hallazgos detallados en consola (por defecto, 20; 0 = todos)")
@@ -100,8 +100,9 @@ def comando_info(args):
     print(f"Tipificación: {md['tipificacion']['algoritmo']} {md['tipificacion']['hiperparametros']}")
     print(f"Entrenado el {md['fecha_entrenamiento']} con {md['registros_entrenamiento']} registros")
     print(f"Umbrales: detección {modelo.umbral_vulnerable}, categoría {modelo.umbral_categoria}")
-    print("Tipos de archivo: java, python, application.yml/.properties, Dockerfile, docker-compose, "
-          "pom.xml, requirements.txt")
+    print("Tipos de archivo: Java, Python, TypeScript, JavaScript, application.yml/.properties, "
+          "Dockerfile, docker-compose, OpenAPI (yml/json), pom.xml, requirements.txt, package.json")
+    print(f"Peso de los indicadores de seguridad: {md.get('peso_indicadores', 1)}")
     evaluables = set(md["etiquetas_evaluables"])
     for titulo, catalogo in (("OWASP Top 10:2025", OWASP_2025), ("OWASP API Security Top 10:2023", API_2023)):
         print(f"\n{titulo}")

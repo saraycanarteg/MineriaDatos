@@ -14,8 +14,10 @@ La representación final de cada fragmento combina tres bloques:
     características sugeridas en el enunciado (consultas dinámicas, uso de
     criptografía, autenticación, validación, manejo de excepciones, etc.).
     No asignan ninguna categoría por sí mismos; son variables de entrada
-    que el modelo pondera durante el entrenamiento.
-  * El tipo de archivo (java, python, yml, dockerfile...) codificado one-hot.
+    que el modelo pondera durante el entrenamiento. El bloque completo se
+    multiplica por PESO_INDICADORES para que no quede ahogado por TF-IDF.
+  * El tipo de archivo (java, python, typescript, javascript, yml, openapi,
+    dockerfile...) codificado one-hot.
 """
 
 import re
@@ -35,13 +37,20 @@ from sklearn.preprocessing import MaxAbsScaler, OneHotEncoder
 ESTILO_COMENTARIOS = {
     "java": ("//", ("/*", "*/")),
     "python": ("#", None),
+    "typescript": ("//", ("/*", "*/")),
+    "javascript": ("//", ("/*", "*/")),
     "yml": ("#", None),
+    "openapi": ("#", None),
     "compose": ("#", None),
     "properties": ("#", None),
     "dockerfile": ("#", None),
     "requirements": ("#", None),
     "pom": (None, ("<!--", "-->")),
+    "package": (None, None),
 }
+# Lenguajes cuyo texto se recorre carácter a carácter para no confundir un
+# comentario con el contenido de una cadena (por ejemplo, "http://...").
+LENGUAJES_CODIGO = {"java", "python", "typescript", "javascript"}
 
 # Los casos de OWASP Benchmark incluyen en rutas y nombres de plantilla el
 # nombre de la categoría (p. ej. "/sqli-00/BenchmarkTest00012"). Si se dejan,
@@ -64,7 +73,7 @@ _MENSAJE_ETIQUETA = re.compile(r"secure flag set to:? (?:true|false)")
 _DOCSTRING_INICIAL = re.compile(r'^\s*(\'\'\'|""")[\s\S]*?\1', re.MULTILINE)
 
 
-def _quitar_comentarios(texto, linea, bloque):
+def _quitar_comentarios(texto, linea, bloque, comillas="\"'"):
     """Elimina comentarios respetando el contenido de las cadenas de texto."""
     salida = []
     i, n = 0, len(texto)
@@ -96,7 +105,7 @@ def _quitar_comentarios(texto, linea, bloque):
             salida.append(texto[i:fin])
             i = fin
             continue
-        if c in "\"'":
+        if c in comillas:
             comilla = c
         salida.append(c)
         i += 1
@@ -110,8 +119,10 @@ def limpiar_codigo(codigo, tipo_archivo):
         texto = _DOCSTRING_INICIAL.sub("", texto, count=1)
     linea, bloque = ESTILO_COMENTARIOS.get(tipo_archivo, ("#", None))
     # en YAML, properties y Dockerfile un apóstrofo suele ser texto libre, no una cadena
-    if tipo_archivo in ("java", "python"):
-        texto = _quitar_comentarios(texto, linea, bloque)
+    if tipo_archivo in LENGUAJES_CODIGO:
+        # en TypeScript y JavaScript la comilla invertida delimita plantillas de texto
+        comillas = "\"'`" if tipo_archivo in ("typescript", "javascript") else "\"'"
+        texto = _quitar_comentarios(texto, linea, bloque, comillas)
     else:
         if bloque:
             texto = re.sub(re.escape(bloque[0]) + r"[\s\S]*?" + re.escape(bloque[1]), "", texto)
@@ -174,83 +185,152 @@ def _r(patron, flags=re.IGNORECASE):
 
 INDICADORES = {
     # consultas a base de datos
-    "sql_dinamico": _r(r"(select|insert|update|delete)\b[^;\n]*[\"']\s*(\+|%|\.format)"
-                       r"|f[\"'][^\"'\n]*\b(select|insert|update|delete)\b[^\"'\n]*\{"),
+    "sql_dinamico": _r(r"(select|insert|update|delete)\b[^;\n]*[\"'`]\s*(\+|%|\.format)"
+                       r"|f\"[^\"\n]*\b(select|insert|update|delete)\b[^\"\n]*\{"
+                       r"|f'[^'\n]*\b(select|insert|update|delete)\b[^'\n]*\{"
+                       r"|`[^`]*\b(select|insert|update|delete)\b[^`]*\$\{"
+                       r"|\.(where|andwhere|orwhere|having|orderby|whereraw)\s*\(\s*`[^`]*\$\{"
+                       r"|\.(where|andwhere|orwhere|having|whereraw)\s*\(\s*[\"'][^\"'\n]*[\"']\s*\+"),
     "sql_parametrizado": _r(r"preparestatement|\bset(string|int|long)\s*\(|"
-                            r"execute\s*\([^)]*,\s*[\(\[]"),
+                            r"execute\s*\([^)]*,\s*[\(\[]|\.setparameter\s*\(|\.bindparams?\s*\("),
+    # marcadores de parámetro (?, :param, %s, $1) dentro de la consulta, seguidos de los valores
+    "sql_placeholder": _r(r"(where|values|set|and|or|like)\b[^\"'`\n]*(=\s*\?|\(\s*\?|%s|:\w+|\$\d+)[^\"'`\n]*"
+                          r"[\"'`]\s*[,)]"),
     # ejecución de comandos y código
-    "ejecucion_comandos": _r(r"runtime\.getruntime\(\)\.exec|processbuilder|subprocess\.|"
-                             r"os\.system|os\.popen"),
-    "shell_activado": _r(r"shell\s*=\s*true"),
-    "evaluacion_dinamica": _r(r"\beval\s*\(|\bexec\s*\(|scriptengine"),
-    "deserializacion": _r(r"objectinputstream|readobject\s*\(|pickle\.loads?|"
-                          r"yaml\.load\s*\(|jsonpickle|marshal\.loads"),
-    "parser_xml": _r(r"documentbuilder|saxparser|xmlinputfactory|etree|lxml|xpath"),
+    "ejecucion_comandos": _r(r"runtime\.getruntime\(\)|processbuilder|subprocess\.|os\.system|os\.popen|"
+                             r"child_process|\bexecsync\s*\(|\bspawn(sync)?\s*\("),
+    "shell_activado": _r(r"shell\s*[:=]\s*true|[\"'](/bin/)?(ba)?sh[\"']\s*,\s*[\"']-c[\"']"),
+    "comando_sin_shell": _r(r"subprocess\.\w+\(\s*\[|processbuilder\(\s*(list\.of\(\s*)?\"(?!(/bin/)?(ba)?sh\")|"
+                            r"exec\(\s*new\s+string\[\]|\bexecfile(sync)?\s*\(|"
+                            r"spawn(sync)?\s*\(\s*[\"'`][\w./-]+[\"'`]\s*,\s*\["),
+    "evaluacion_dinamica": _r(r"\beval\s*\(|\bexec\s*\(|scriptengine|new\s+function\s*\(|\bvm\.run\w*\s*\(|"
+                              r"parseexpression\s*\("),
+    "deserializacion": _r(r"objectinputstream|readobject\s*\(|pickle\.loads?|yaml\.load\s*\(|jsonpickle|"
+                          r"marshal\.loads|node-serialize|\bunserialize\s*\(|enabledefaulttyping|"
+                          r"activatedefaulttyping"),
+    "parser_xml": _r(r"documentbuilder|saxparser|xmlinputfactory|etree|lxml|xpath|xml2js|libxmljs|domparser"),
+    "xml_seguro": _r(r"disallow-doctype-decl|external-general-entities|setexpandentityreferences\(\s*false|"
+                     r"resolve_entities\s*=\s*false|defusedxml|feature_secure_processing|noent\s*:\s*false"),
     # criptografía y aleatoriedad
-    "cripto_debil": _r(r"[\"'](md5|md4|sha-?1|des|desede|rc4)[\"'/]|hashlib\.(md5|sha1)|"
-                       r"/ecb/|\bdes\.new|arc4"),
-    "cripto_fuerte": _r(r"sha-?256|sha-?512|aes/gcm|bcrypt|pbkdf2|argon2|scrypt|"
-                        r"hmacshakeyfor"),
+    "cripto_debil": _r(r"[\"'`](md5|md4|sha-?1|des|desede|rc4)[\"'`/]|hashlib\.(md5|sha1)|"
+                       r"/ecb/|\bdes\.new|arc4|[\"'`](des-ede3?(-cbc)?|des-cbc|aes-\d+-ecb|bf-cbc)[\"'`]"),
+    "cripto_fuerte": _r(r"sha-?256|sha-?512|aes/gcm|bcrypt|pbkdf2|argon2|scrypt|hmacshakeyfor|"
+                        r"aes-256-gcm|chacha20|passwordencoder|passlib|hashpw"),
     "aleatorio_inseguro": _r(r"new\s+(java\.util\.)?random\s*\(|math\.random|"
                              r"\brandom\.(random|randint|choice|getrandbits|uniform)"),
-    "aleatorio_seguro": _r(r"securerandom|\bsecrets\.|os\.urandom"),
+    "aleatorio_seguro": _r(r"securerandom|\bsecrets\.|os\.urandom|randombytes|randomuuid|getrandomvalues|"
+                           r"crypto\.randomint"),
     # cookies y sesión
-    "cookies": _r(r"addcookie|set_cookie|new\s+cookie\s*\("),
-    "cookie_segura": _r(r"setsecure\s*\(\s*true|\bsecure\s*=\s*true"),
-    "cookie_no_segura": _r(r"setsecure\s*\(\s*false|\bsecure\s*=\s*false"),
+    "cookies": _r(r"addcookie|set_cookie|new\s+cookie\s*\(|res\.cookie\s*\(|responsecookie\.from"),
+    "cookie_segura": _r(r"setsecure\s*\(\s*true|\bsecure\s*[:=]\s*true|\.secure\s*\(\s*true"),
+    "cookie_no_segura": _r(r"setsecure\s*\(\s*false|\bsecure\s*[:=]\s*false|\.secure\s*\(\s*false"),
     # autenticación, autorización y tokens
     "control_roles": _r(r"@preauthorize|@secured|@rolesallowed|hasrole|hasauthority|"
-                        r"require_role|role\s*[!=]=|role_\w+"),
+                        r"require_role|role\s*[!=]=|role_\w+|@roles\(|rolesguard|requireroles?\s*\(|"
+                        r"roles\.includes\s*\("),
     "usuario_autenticado": _r(r"@authenticationprincipal|\bprincipal\b|authentication\b|"
-                              r"get_current_user|current_user"),
+                              r"get_current_user|current_user|req\.user|request\.user|@currentuser|@user\(\)"),
+    "guardia_autenticacion": _r(r"@useguards\s*\(|authguard|passport\.authenticate|app_guard|"
+                                r"\brequireauth\b|\bverifytoken\s*[,)]|\bauthenticate\s*[,)]|"
+                                r"\.authenticated\(\)"),
     "verificacion_propietario": _r(r"owner\w*\s*(==|!=|\.equals)|\.equals\([^)]*owner|"
-                                   r"findby\w*owner|owner_id\s*=="),
-    "uso_jwt": _r(r"\bjwt\b|jwts\.|bearer"),
+                                   r"findby\w*owner|owner_id\s*==|"
+                                   r"(owner_?id|user_?id)\s*:\s*(req\.user|request\.user|user|currentuser)\b"),
+    "uso_jwt": _r(r"\bjwt\b|jwts\.|bearer|jsonwebtoken|jwtservice|jwtmodule"),
     "jwt_sin_verificar": _r(r"verify_signature[\"']?\s*:\s*false|parseclaimsjwt|"
-                            r"base64\.geturldecoder\(\)\.decode\(token"),
-    "credencial_literal": _r(r"(password|passwd|secret|api[_-]?key|token|access[_-]?key)"
-                             r"\w*[\"']?\s*[:=]\s*[\"']?(?!\$\{)[A-Za-z0-9!@#\-_]{4,}"),
-    "variable_entorno": _r(r"os\.environ|getenv|\$\{|@value\("),
-    "limite_intentos": _r(r"limiter|ratelimit|too_many_requests|isblocked|attempts"),
+                            r"base64\.geturldecoder\(\)\.decode\(token|"
+                            r"\bjwt(service)?\.decode\(\s*[\w.\[\]]+\s*\)|ignoreexpiration\s*:\s*true"),
+    "jwt_verificado": _r(r"algorithms\s*[=:]\s*\[|parseclaimsjws|verifywith|setsigningkey|"
+                         r"\bjwt\.verify\s*\(|jwtservice\.verify(async)?\s*\("),
+    # credencial literal: un valor entre comillas, o un valor sin comillas que ocupa el
+    # resto de la línea (YAML, properties). Así no se confunde con una llamada a función
+    # (hash_password(...)), un atributo (process.env.X), una variable seguida de coma
+    # ni un tipo de TypeScript (password: string).
+    "credencial_literal": _r(r"(password|passwd|secret|api[_-]?key|token|access[_-]?key)\w*[\"']?[ \t]*[:=][ \t]*"
+                             r"(?:[\"'`](?!\$\{)[^\"'`\s]{4,}[\"'`]|"
+                             r"(?!(?:string|number|boolean|any|true|false|null|none|undefined)\b)"
+                             r"[A-Za-z0-9!@#\-_]{4,}(?=[ \t]*$))", re.IGNORECASE | re.MULTILINE),
+    "variable_entorno": _r(r"os\.environ|getenv|(?-i:\$\{[A-Z][A-Z0-9_]*(:[^}]*)?\})|@value\(|"
+                           r"process\.env|configservice"),
+    "limite_intentos": _r(r"limiter|ratelimit|rate-limit|throttl|too_many_requests|isblocked|attempts"),
     # validación de entradas
     "validacion_entrada": _r(r"@valid\b|@validated|@max\(|@min\(|@size\(|@pattern\(|"
                              r"query\([^)]*\b(le|ge)=|basemodel|field\(|extra\s*=\s*[\"']forbid|"
-                             r"encodefor\w+|escape\w*\("),
+                             r"encodefor\w+|escape\w*\(|"
+                             r"@is(string|int|email|uuid|enum|numeric|alphanumeric|positive|notempty|url|"
+                             r"boolean|in|array|date\w*)\b|@maxlength\(|@minlength\(|@matches\(|"
+                             r"validationpipe|parse(int|uuid)pipe|whitelist\s*:\s*true|forbidnonwhitelisted|"
+                             r"\bjoi\.|\bz\.(object|string|number)"),
+    "validacion_tipo": _r(r"ipaddress\.ip_\w+|uuid\.uuid\(|uuid\.fromstring|re\.fullmatch|inetaddress|"
+                          r"\bisip\w*\s*\(|number\.isinteger|"
+                          r"(\.matches|pattern\.compile|\.test|re\.match)\(\s*[r\"'`/]*\^"),
     "entrada_usuario": _r(r"getparameter|getheader|getcookies|request\.(args|form|cookies|"
-                          r"headers|json|values)|@requestparam|@requestbody|@pathvariable"),
+                          r"headers|json|values)|@requestparam|@requestbody|@pathvariable|"
+                          r"@(param|query|body|headers?)\(|req\.(params|query|body|headers|cookies)"),
     # endpoints REST y llamadas externas
     "endpoints": _r(r"@(get|post|put|delete|patch|request)mapping|@webservlet|"
-                    r"@(app|router)\.(get|post|put|delete|patch|route)"),
-    "parametro_ruta": _r(r"\{\w+\}"),
+                    r"@(app|router)\.(get|post|put|delete|patch|route)|"
+                    r"@(get|post|put|delete|patch|all)\(|"
+                    r"(?<!@)\b(app|router)\.(get|post|put|delete|patch|all)\s*\(\s*[\"'`]"),
+    "parametro_ruta": _r(r"(?<!\$)\{\w+\}|/:\w+|[\"'`]:\w+[\"'`]"),
     "peticion_saliente": _r(r"resttemplate|webclient|httpurlconnection|openstream|"
-                            r"requests\.(get|post|put)|httpx\.|urlopen"),
-    "validacion_url": _r(r"urlparse|gethost\(\)|\.hostname|allowed_hosts|allowlist|whitelist"),
-    "redireccion": _r(r"sendredirect|redirect\s*\("),
+                            r"requests\.(get|post|put)|httpx\.|urlopen|axios|\bfetch\s*\(|"
+                            r"httpservice|\bgot\s*\(|https?\.get\s*\("),
+    "acceso_archivo": _r(r"files\.(read|write|newinputstream|newbufferedreader|copy)\w*|"
+                         r"new\s+file(inputstream|reader|outputstream|writer)?\s*\(|fileresponse|sendfile|"
+                         r"fs\.(read|write|createreadstream|createwritestream)\w*|\bopen\s*\(|"
+                         r"send_file|send_from_directory|readallbytes"),
+    "ruta_normalizada": _r(r"\.normalize\s*\(\s*\)|getcanonical(path|file)|realpath|is_relative_to|"
+                           r"commonpath|\bbasename\s*\(|safe_join|"
+                           r"\.startswith\s*\(\s*\w*(dir|root|base|path)\w*\s*[)+]"),
+    "validacion_url": _r(r"urlparse|gethost\(\)|\.hostname|allowed_?\w*(hosts|redirects|urls|domains)|"
+                         r"allowlist|whitelist|new\s+url\s*\(|startswith\s*\(\s*[\"']//?[\"']\s*\)"),
+    "redireccion": _r(r"sendredirect|redirect\s*\(|[\"']redirect:"),
     # asignación de atributos y paginación
     "asignacion_dinamica": _r(r"setattr\s*\(|__dict__\.update|beanwrapper|"
-                              r"setpropertyvalue|\(\*\*\w+\)"),
-    "consulta_completa": _r(r"findall\s*\(\s*\)|\.all\s*\(\s*\)"),
-    "paginacion": _r(r"pagerequest|pageable|\blimit\b|\boffset\b"),
+                              r"setpropertyvalue|\(\*\*\w+\)|object\.assign\s*\(|"
+                              r"\.\.\.\s*(req\.body|body|dto|data|payload|changes)\b|"
+                              r"\.(save|create|insert|update|merge)\s*\([^)]*\breq\.body\b|"
+                              r"updatevalue\s*\("),
+    "consulta_completa": _r(r"findall\s*\(\s*\)|\.all\s*\(\s*\)|\.find\(\s*(\{\s*\})?\s*\)|\.findmany\(\s*\)"),
+    "paginacion": _r(r"pagerequest|pageable|\blimit\b|\boffset\b|\btake\b|\bskip\b"),
     "limite_maximo": _r(r"math\.min|\bmin\s*\(|\ble\s*=|@max\(|max_\w+"),
     # excepciones y registro
-    "bloques_excepcion": _r(r"\bcatch\s*\(|\bexcept\b"),
+    "bloques_excepcion": _r(r"\bcatch\s*[\({]|\bexcept\b"),
     "excepcion_expuesta": _r(r"printstacktrace|getstacktrace|traceback\.|str\(e\w*\)|"
-                             r"\{e!r\}|e\.tostring\(\)|ex\.getmessage\(\)"),
-    "excepcion_silenciada": _r(r"catch\s*\([^)]*\)\s*\{\s*\}|except[^:\n]*:\s*\n\s*pass\b"),
-    "registro_eventos": _r(r"\blog\.|logger\.|logging\.|audit\."),
-    "registro_concatenado": _r(r"(log|logger|audit)\.\w+\(\s*(f[\"']|[^)]*[\"']\s*\+)"),
-    "registro_sensible": _r(r"(log|logger)\.\w+\([^)]*password"),
+                             r"\{e!r\}|e\.tostring\(\)|ex\.getmessage\(\)|"
+                             r"\b(err|error|e|ex|exception)\.stack\b|\b(err|error|exception)\.message\b"),
+    "excepcion_silenciada": _r(r"catch\s*(\([^)]*\))?\s*\{\s*\}|except[^:\n]*:\s*\n\s*pass\b|"
+                               r"\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*\{\s*\}\s*\)"),
+    "registro_eventos": _r(r"\blog\.|logger\.|logging\.|audit\.|console\.(log|info|warn|error)\s*\("),
+    "registro_concatenado": _r(r"(log|logger|audit|console)\.\w+\(\s*(f[\"']|`[^`\n]*\$\{|"
+                               r"[^)]*[\"'`]\s*\+)"),
+    "registro_sensible": _r(r"(log|logger|console)\.\w+\([^)]*password"),
     # archivos de configuración y contenedores
     "modo_debug": _r(r"debug\s*[:=]\s*(true|1)|debug=true|reload\s*=\s*true|--reload"),
     "cors_abierto": _r(r"allow_origins\s*=\s*\[\s*[\"']\*|allowedorigin\w*\(\s*[\"']\*|"
-                       r"allowed-origins\s*[:=]\s*[\"']?\*"),
+                       r"allowed-origins\s*[:=]\s*[\"']?\*|enablecors\(\s*\)|\bcors\(\s*\)|"
+                       r"origin\s*:\s*(true|[\"'`]\*[\"'`])|access-control-allow-origin[\"'`]?\s*,\s*[\"'`]\*"),
     "exposicion_diagnostico": _r(r"include:\s*[\"']?\*|include-stacktrace:\s*always|"
                                  r"h2\.console\.enabled=true|show-values:\s*always|show-sql=true"),
     "contenedor_privilegiado": _r(r"privileged:\s*true|user\s+root|docker\.sock"),
     "imagen_sin_version": _r(r"(from|image:)\s*[\w./-]+:latest"),
     "endurecimiento_contenedor": _r(r"^user\s+(?!root)\w+|no-new-privileges|read_only:\s*true",
                                     re.IGNORECASE | re.MULTILINE),
-    "dependencias_declaradas": _r(r"<dependency>|^[\w.-]+==", re.IGNORECASE | re.MULTILINE),
+    "dependencias_declaradas": _r(r"<dependency>|^[\w.-]+==|^\s*[\"'][@\w./-]+[\"']\s*:\s*[\"'][\^~]?\d+\.\d+",
+                                  re.IGNORECASE | re.MULTILINE),
+    # definiciones de API (OpenAPI / Swagger)
+    "api_esquema_seguridad": _r(r"securityschemes|[\"']?security[\"']?\s*:\s*\n?\s*-"),
+    "api_seguridad_vacia": _r(r"[\"']?security[\"']?\s*:\s*\[\s*\]"),
+    "api_scopes": _r(r"(oauth2|bearer\w*|jwt\w*|apikey\w*|openid\w*)[\"']?\s*:\s*\[\s*[\"']?[\w:.-]+"),
+    "api_servidor_http": _r(r"url[\"']?\s*:\s*[\"']?http://(?!localhost|127\.0\.0\.1)|"
+                            r"schemes[\"']?\s*:\s*\[[^\]]*[\"']?http[\"']?\s*[,\]]|"
+                            r"schemes\s*:\s*\n(\s*-\s*\w+\n)*\s*-\s*http\s*$", re.IGNORECASE | re.MULTILINE),
+    "api_esquema_texto": _r(r"[\"']?type[\"']?\s*:\s*[\"']?(string|array)\b"),
+    "api_limite_esquema": _r(r"maxlength|maxitems|maxproperties|[\"']?maximum[\"']?\s*:"),
+    "api_propiedades_abiertas": _r(r"additionalproperties[\"']?\s*:\s*true"),
+    "api_propiedades_protegidas": _r(r"additionalproperties[\"']?\s*:\s*false|readonly[\"']?\s*:\s*true"),
+    "ruta_administrativa": _r(r"/admin\b|/internal\b|/management\b"),
 }
 
 # La longitud del fragmento no se incluye: en el dataset delata la fuente
@@ -282,11 +362,23 @@ class ExtractorIndicadores(BaseEstimator, TransformerMixin):
 # Pipeline de preprocesamiento
 # ---------------------------------------------------------------------------
 
-def construir_preprocesador(max_features=5000, min_df=2):
+# Peso del bloque de indicadores frente a los términos TF-IDF. Con peso 1, los
+# miles de términos dominan y el modelo aprende vocabulario del framework en
+# lugar de patrones de seguridad. La Tarea 1 (explicaciones LIME) eligió w = 4
+# con validación cruzada agrupada, y scripts/entrenar.py vuelve a comparar
+# w = 1, 2, 4, 8 con el dataset actual. Multiplicar una columna por w equivale
+# a regularizar su coeficiente w² veces menos en la regresión logística; los
+# árboles de Random Forest no cambian, porque sus cortes no dependen de la escala.
+PESO_INDICADORES = 4
+
+
+def construir_preprocesador(max_features=5000, min_df=2, peso_indicadores=PESO_INDICADORES):
     """
     ColumnTransformer que recibe un DataFrame con las columnas
     'codigo_limpio' y 'tipo_archivo' y devuelve una matriz dispersa.
-    Se ajusta únicamente con la partición de entrenamiento.
+    Se ajusta únicamente con la partición de entrenamiento. El peso de los
+    indicadores queda guardado en el propio preprocesador, así que la
+    herramienta CLI lo aplica igual que en el entrenamiento.
     """
     tfidf = TfidfVectorizer(tokenizer=tokenizar_codigo, lowercase=False, token_pattern=None,
                             ngram_range=(1, 2), min_df=min_df, max_features=max_features,
@@ -296,4 +388,4 @@ def construir_preprocesador(max_features=5000, min_df=2):
         ("tfidf", tfidf, "codigo_limpio"),
         ("ind", indicadores, ["codigo_limpio"]),
         ("tipo", OneHotEncoder(handle_unknown="ignore"), ["tipo_archivo"]),
-    ], sparse_threshold=1.0)
+    ], sparse_threshold=1.0, transformer_weights={"ind": peso_indicadores})
