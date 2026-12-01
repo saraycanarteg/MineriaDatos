@@ -8,7 +8,7 @@ Este documento acompaña al dataset `data/dataset_vulnerabilidades.csv` y reúne
 
 **OWASP Benchmark para Python, versión 0.1** ([repositorio](https://github.com/OWASP-Benchmark/BenchmarkPython), commit `f1291485`). Es el equivalente en Flask, con 1230 casos y la misma forma de etiquetado. Además de las categorías anteriores, incluye inyección de código, deserialización insegura, redirecciones abiertas y XXE.
 
-**Casos controlados del equipo** (`scripts/casos_controlados.py`). Benchmark no contiene riesgos propios de APIs REST ni archivos de configuración de microservicios, que son el foco del laboratorio. Para cubrirlos se escribieron 97 plantillas en Spring Boot, FastAPI, YAML, properties, Dockerfile, docker-compose, `pom.xml` y `requirements.txt`. Cada patrón tiene una versión vulnerable y una versión corregida que resuelve el problema de la forma recomendada por la documentación del framework. Los patrones cubiertos son autorización a nivel de objeto (BOLA), autorización a nivel de función (BFLA), SSRF, asignación masiva, consumo ilimitado de recursos, autenticación (JWT sin verificar, secretos embebidos, login sin límite de intentos), manejo de excepciones, registro de eventos, configuración insegura, credenciales en archivos de configuración y dependencias con vulnerabilidades conocidas.
+**Casos controlados del equipo** (`scripts/casos_controlados.py` y los módulos `scripts/plantillas_*.py`). Benchmark no contiene riesgos propios de APIs REST ni archivos de configuración de microservicios, que son el foco del laboratorio. Para cubrirlos se escribieron plantillas en dos etapas. La primera (95 plantillas) usó Spring Boot, FastAPI, YAML, properties, Dockerfile, docker-compose, `pom.xml` y `requirements.txt`. La segunda, motivada por la evaluación de la Tarea 1, añadió 218 plantillas: las debilidades de Benchmark escritas como controladores de Spring Boot y FastAPI (`plantillas_microservicios.py`), todas las categorías en NestJS/TypeScript y Express/JavaScript (`plantillas_node.py`), definiciones OpenAPI en YAML y JSON (`plantillas_openapi.py`) y archivos `package.json`. En total son 313 plantillas. Cada patrón tiene una versión vulnerable y una versión corregida que resuelve el problema de la forma recomendada por la documentación del framework. Los patrones cubiertos son autorización a nivel de objeto (BOLA), autorización a nivel de función (BFLA), SSRF, asignación masiva, consumo ilimitado de recursos, autenticación (JWT sin verificar, secretos embebidos, login sin límite de intentos, operaciones sin autenticación en OpenAPI), manejo de excepciones, registro de eventos, configuración insegura (incluido CORS abierto y APIs publicadas por HTTP), credenciales en archivos de configuración, dependencias con vulnerabilidades conocidas y, desde la segunda etapa, inyecciones, deserialización, criptografía débil, path traversal, XSS, XXE, redirecciones abiertas y cookies inseguras con el estilo de un microservicio. La versión segura de cada plantilla conserva la forma de la vulnerable (mismo framework, mismo endpoint) y cambia solo el control, para que la única diferencia aprendible entre las clases sea el control de seguridad.
 
 Las plantillas se instancian cinco veces cambiando el nombre de la entidad (Order, Invoice, Account...), la ruta base, el identificador, el nombre del servicio y el puerto. Estos valores se asignan recorriendo cada lista en ciclo, con un contador separado para las plantillas vulnerables y otro para las seguras, de modo que ambas clases reciben la misma distribución de nombres y ninguno queda asociado a una etiqueta. Los archivos de dependencias combinan al azar librerías con versiones afectadas por CVE públicos (por ejemplo log4j-core 2.14.1, CVE-2021-44228) o con su versión vigente a noviembre de 2026.
 
@@ -18,9 +18,9 @@ El código de ambos Benchmark se distribuye bajo licencia GPL. Se incluye en el 
 
 Los dos Benchmark están desbalanceados por categoría. En Java, por ejemplo, hay 504 casos de inyección SQL y 35 de inyección XPath. Tomarlos completos daría un dataset dominado por unas pocas categorías, y el modelo resultante sería bueno reconociendo SQL e incapaz con el resto. Por eso se aplicó un **muestreo estratificado con tope**: los casos se agrupan por la pareja (categoría, etiqueta real) y de cada grupo se toman como máximo 25, elegidos al azar con semilla fija. Los grupos más pequeños se incluyen completos. Con esto cada categoría queda representada por ejemplos vulnerables y no vulnerables en cantidades parecidas, y el dataset sigue siendo pequeño como para revisarlo manualmente.
 
-Después de unir las tres fuentes se eliminaron los duplicados exactos, comparando el hash SHA-256 del código. Se eliminaron 28 registros, todos de plantillas controladas cuyo texto no depende de los valores que se varían.
+Después de unir las tres fuentes se eliminaron los duplicados exactos, comparando el hash SHA-256 del código. Se eliminaron 270 registros, todos de plantillas controladas cuyo texto no depende de los valores que se varían (sobre todo módulos de Express y NestJS que no mencionan entidades ni rutas).
 
-El resultado son 1541 registros: 535 de Benchmark Java, 541 de Benchmark Python y 465 casos controlados, con 772 vulnerables y 769 no vulnerables.
+El resultado son 2383 registros: 535 de Benchmark Java, 541 de Benchmark Python y 1307 casos controlados (405 Java, 326 Python, 208 TypeScript, 118 JavaScript y 250 archivos de configuración), con 1197 vulnerables y 1186 no vulnerables.
 
 ## Partición en entrenamiento, validación y prueba
 
@@ -29,7 +29,7 @@ El enunciado recomienda 70/15/15 y separar por proyecto de origen. Separar liter
 - En Benchmark cada caso es un archivo distinto, así que se usó una partición estratificada por (categoría, etiqueta).
 - En los casos controlados, las instancias de una misma plantilla son casi iguales entre sí, así que se reparten **plantillas completas**. Dentro de cada (categoría, etiqueta) se reserva al menos una plantilla para prueba y, cuando hay cuatro o más, otra para validación. En los archivos de dependencias, que son combinaciones aleatorias distintas, la unidad es cada archivo.
 
-La proporción final es 67 % entrenamiento (1031), 16 % validación (247) y 17 % prueba (263). Se comprobó que ninguna plantilla y ningún código idéntico aparece en más de una partición.
+La proporción final es 68 % entrenamiento (1630), 15 % validación (368) y 16 % prueba (385). Se comprobó que ninguna plantilla y ningún código idéntico aparece en más de una partición.
 
 ## Control de sesgo
 
@@ -45,9 +45,9 @@ Archivo `data/dataset_vulnerabilidades.csv`, un registro por fragmento de códig
 | `fuente` | texto | Fuente de la que proviene: `OWASP BenchmarkJava`, `OWASP BenchmarkPython` o `Casos controlados del equipo`. |
 | `proyecto_origen` | texto | Proyecto de origen (`BenchmarkJava`, `BenchmarkPython`, `casos_controlados`). |
 | `archivo_origen` | texto | Ruta del archivo original dentro del repositorio fuente o, en los casos controlados, plantilla que lo generó. |
-| `lenguaje` | texto | `java`, `python` o `config` (cualquier archivo de configuración o dependencias). |
-| `tipo_archivo` | texto | Formato concreto: `java`, `python`, `yml`, `properties`, `dockerfile`, `compose`, `pom`, `requirements`. |
-| `framework` | texto | Tecnología del fragmento: `servlet`, `flask`, `spring`, `fastapi`, `docker`, `maven`, `pip`. |
+| `lenguaje` | texto | `java`, `python`, `typescript`, `javascript` o `config` (cualquier archivo de configuración, definición de API o dependencias). |
+| `tipo_archivo` | texto | Formato concreto: `java`, `python`, `typescript`, `javascript`, `yml`, `properties`, `dockerfile`, `compose`, `openapi`, `pom`, `requirements`, `package`. |
+| `framework` | texto | Tecnología del fragmento: `servlet`, `flask`, `spring`, `fastapi`, `nestjs`, `express`, `openapi`, `docker`, `maven`, `pip`, `npm`. |
 | `categoria_vuln` | texto | Tipo de vulnerabilidad al que se refiere el ejemplo (por ejemplo `inyeccion_sql`, `bola`, `configuracion`). En los ejemplos no vulnerables indica contra qué debilidad está protegido el fragmento. |
 | `cwe` | texto | Debilidad CWE asociada (`CWE-89`). Mismo criterio que la columna anterior para los no vulnerables. |
 | `vulnerable` | entero | 1 si el fragmento contiene la vulnerabilidad, 0 si no. Es la etiqueta binaria. |
@@ -81,6 +81,7 @@ Las etiquetas OWASP no se asignaron a mano, sino a partir del CWE de cada regist
 | CWE-328 | Use of Weak Hash | A04 | – |
 | CWE-330 | Use of Insufficiently Random Values | A04 | – |
 | CWE-347 | Improper Verification of Cryptographic Signature | A04 | API2 * |
+| CWE-319 | Cleartext Transmission of Sensitive Information | A04 | API8 |
 | CWE-89 | SQL Injection | A05 | – |
 | CWE-78 | OS Command Injection | A05 | – |
 | CWE-79 | Cross-site Scripting | A05 | – |
@@ -90,6 +91,7 @@ Las etiquetas OWASP no se asignaron a mano, sino a partir del CWE de cada regist
 | CWE-501 | Trust Boundary Violation | A06 | – |
 | CWE-770 | Allocation of Resources Without Limits | A06 * | API4 |
 | CWE-287 | Improper Authentication | A07 | API2 * |
+| CWE-306 | Missing Authentication for Critical Function | A07 | API2 * |
 | CWE-798 | Use of Hard-coded Credentials | A07 | API2 * |
 | CWE-307 | Excessive Authentication Attempts | A07 | API2 |
 | CWE-502 | Deserialization of Untrusted Data | A08 | – |

@@ -15,6 +15,7 @@ CWE-327,Broken or Risky Cryptographic Algorithm,A04:2025,,oficial,
 CWE-328,Use of Weak Hash,A04:2025,,oficial,
 CWE-330,Use of Insufficiently Random Values,A04:2025,,oficial,
 CWE-347,Improper Verification of Cryptographic Signature,A04:2025,API2:2023,oficial,criterio del equipo
+CWE-319,Cleartext Transmission of Sensitive Information,A04:2025,API8:2023,oficial,referencia oficial API8
 CWE-89,SQL Injection,A05:2025,,oficial,
 CWE-78,OS Command Injection,A05:2025,,oficial,
 CWE-79,Cross-site Scripting,A05:2025,,oficial,
@@ -24,6 +25,7 @@ CWE-94,Code Injection,A05:2025,,oficial,
 CWE-501,Trust Boundary Violation,A06:2025,,oficial,
 CWE-770,Allocation of Resources Without Limits or Throttling,A06:2025,API4:2023,criterio del equipo,referencia oficial API4
 CWE-287,Improper Authentication,A07:2025,API2:2023,oficial,criterio del equipo
+CWE-306,Missing Authentication for Critical Function,A07:2025,API2:2023,oficial,criterio del equipo
 CWE-798,Use of Hard-coded Credentials,A07:2025,API2:2023,oficial,criterio del equipo
 CWE-307,Improper Restriction of Excessive Authentication Attempts,A07:2025,API2:2023,oficial,referencia oficial API2
 CWE-502,Deserialization of Untrusted Data,A08:2025,,oficial,

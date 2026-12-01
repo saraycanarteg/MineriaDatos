@@ -8,14 +8,30 @@ pequeñas (Spring Boot, FastAPI, YAML, Dockerfile, etc.) con una versión
 vulnerable y otra segura para cada patrón, y las instancia variando nombres de
 entidades, rutas y servicios.
 
+Las plantillas de este archivo son las del primer dataset. Las ampliaciones
+posteriores están en módulos aparte y se registran al final de la sección de
+plantillas:
+
+  * plantillas_microservicios.py: inyecciones, deserialización, criptografía,
+    path traversal, XSS, XXE, etc. escritas como controladores de Spring Boot y
+    FastAPI, más variantes nuevas de BOLA, BFLA, SSRF y asignación masiva;
+  * plantillas_node.py: las mismas debilidades en NestJS (TypeScript) y
+    Express (JavaScript);
+  * plantillas_openapi.py: definiciones OpenAPI en YAML y JSON.
+
 Cada plantilla tiene un identificador propio que luego se usa como "grupo" al
 particionar el dataset: todas las instancias de una misma plantilla caen en la
 misma partición, de modo que el conjunto de prueba contiene plantillas que el
 modelo nunca vio durante el entrenamiento.
 """
 
+import json
 import random
 import re
+
+import plantillas_microservicios
+import plantillas_node
+import plantillas_openapi
 
 ENTIDADES = [
     ("Order", "order", "orders"),
@@ -53,6 +69,12 @@ DEP_MAVEN_OK = [
 ]
 DEP_PIP_VULN = ["PyYAML==5.3.1", "requests==2.19.1", "urllib3==1.24.1", "Jinja2==2.10",
                 "Pillow==8.0.0", "fastapi==0.65.1", "Django==3.2.0", "cryptography==3.2"]
+DEP_NPM_VULN = [("lodash", "4.17.15"), ("express", "4.17.1"), ("jsonwebtoken", "8.5.1"),
+                ("axios", "0.21.1"), ("minimist", "1.2.5"), ("node-fetch", "2.6.0"),
+                ("moment", "2.29.1"), ("handlebars", "4.7.6"), ("mongoose", "5.12.2")]
+DEP_NPM_OK = [("lodash", "4.17.21"), ("express", "4.21.2"), ("jsonwebtoken", "9.0.2"),
+              ("axios", "1.7.9"), ("minimist", "1.2.8"), ("node-fetch", "2.7.0"),
+              ("moment", "2.30.1"), ("handlebars", "4.7.8"), ("mongoose", "8.9.0")]
 DEP_PIP_OK = ["PyYAML==6.0.2", "requests==2.32.3", "urllib3==2.2.3", "Jinja2==3.1.5",
               "Pillow==11.0.0", "fastapi==0.115.6", "Django==5.1.4", "cryptography==44.0.0"]
 
@@ -1563,6 +1585,12 @@ app.api-key=${API_KEY}
 """)
 
 
+# --- Ampliaciones: microservicios, NestJS/Express y OpenAPI ----------------
+
+for _modulo in (plantillas_microservicios, plantillas_node, plantillas_openapi):
+    _modulo.registrar(plantilla)
+
+
 # ---------------------------------------------------------------------------
 # Archivos de dependencias (CWE-1104). Se generan aparte porque el contenido
 # depende de una selección aleatoria de librerías y versiones.
@@ -1591,9 +1619,23 @@ def _requirements(deps, extra):
     return "\n".join(sorted(deps + extra)) + "\n"
 
 
+def _package_json(svc, deps, neutras):
+    contenido = {
+        "name": svc,
+        "version": "1.0.0",
+        "private": True,
+        "scripts": {"start": "node dist/main.js", "build": "tsc", "test": "jest"},
+        "dependencies": {n: f"^{v}" for n, v in sorted(deps + neutras)},
+        "devDependencies": {"typescript": "^5.7.2", "jest": "^29.7.0"},
+    }
+    return json.dumps(contenido, indent=2) + "\n"
+
+
 def casos_dependencias(rng, instancias):
     casos = []
     neutras = ["uvicorn==0.32.1", "sqlalchemy==2.0.36", "pydantic==2.10.3", "httpx==0.28.1"]
+    neutras_npm = [("@nestjs/common", "10.4.15"), ("@nestjs/core", "10.4.15"), ("dotenv", "16.4.7"),
+                   ("cors", "2.8.5"), ("reflect-metadata", "0.2.2"), ("rxjs", "7.8.1")]
     for i in range(instancias):
         svc = rng.choice(SERVICIOS)
         k = rng.randint(2, 3)
@@ -1608,25 +1650,36 @@ def casos_dependencias(rng, instancias):
                           codigo=_requirements([DEP_PIP_VULN[j] for j in idx], extra)))
         casos.append(dict(plantilla="dep-req-s1", vulnerable=0, tipo_archivo="requirements",
                           codigo=_requirements([DEP_PIP_OK[j] for j in idx], extra)))
+        idx = rng.sample(range(len(DEP_NPM_VULN)), rng.randint(2, 4))
+        extra = rng.sample(neutras_npm, 3)
+        casos.append(dict(plantilla="dep-pkg-v1", vulnerable=1, tipo_archivo="package",
+                          codigo=_package_json(svc, [DEP_NPM_VULN[j] for j in idx], extra)))
+        casos.append(dict(plantilla="dep-pkg-s1", vulnerable=0, tipo_archivo="package",
+                          codigo=_package_json(svc, [DEP_NPM_OK[j] for j in idx], extra)))
         # cada archivo de dependencias es una combinación aleatoria distinta,
         # por eso el grupo de partición es la instancia y no la plantilla
-        for c in casos[-4:]:
+        for c in casos[-6:]:
             c["grupo"] = f"{c['plantilla']}#{i}"
+    gestor = {"pom": "maven", "requirements": "pip", "package": "npm"}
     for c in casos:
-        c.update(categoria_vuln="dependencias", cwe="CWE-1104",
-                 framework="maven" if c["tipo_archivo"] == "pom" else "pip")
+        c.update(categoria_vuln="dependencias", cwe="CWE-1104", framework=gestor[c["tipo_archivo"]])
     return casos
 
 
 _MARCADOR = re.compile(r"@(E|e|es|id|base|svc|port)@")
 
-LENGUAJE_POR_TIPO = {"java": "java", "python": "python"}
+LENGUAJE_POR_TIPO = {"java": "java", "python": "python", "typescript": "typescript",
+                     "javascript": "javascript"}
 
 
 def generar(instancias=5, semilla=42):
     """Devuelve una lista de dicts, uno por caso controlado instanciado."""
     rng = random.Random(semilla)
     casos = []
+    ids = [p["plantilla"] for p in PLANTILLAS]
+    repetidos = {i for i in ids if ids.count(i) > 1}
+    if repetidos:
+        raise ValueError(f"Identificadores de plantilla repetidos: {sorted(repetidos)}")
     # Los valores se asignan recorriendo cada lista en ciclo, con un contador
     # independiente para plantillas vulnerables y seguras. Así ambas clases
     # reciben la misma distribución de entidades, rutas y servicios y ninguno de
