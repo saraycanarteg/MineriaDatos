@@ -1,0 +1,18 @@
+services:
+  auth-service:
+    build: ./services/auth-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+    ports: ["8001:8000"]
+  productos-service:
+    build: ./services/productos-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+    ports: ["8002:8000"]
+  pedidos-service:
+    build: ./services/pedidos-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+      URL_PRODUCTOS: http://productos-service:8000
+    depends_on: [productos-service]
+    ports: ["8003:8000"]
