@@ -1,0 +1,7 @@
+# El modelo se verifica por su SHA-256: git no debe tocar sus bytes
+*.joblib binary
+*.npz binary
+*.sha256 text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

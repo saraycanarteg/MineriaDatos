@@ -1,0 +1,19 @@
+# Política de bloqueo de VulnMiner en el pipeline (decisión D4 del plan).
+# La lee `vulnminer scan --policy security/politica.yml`.
+
+# Qué hallazgos bloquean el merge (deben cumplirse las tres condiciones)
+bloquear:
+  estados: ["Requiere verificacion"]
+  severidades: ["Critica", "Alta"]
+  confianza_minima: 0.55
+
+# Se reportan como advertencia, pero no bloquean
+advertir:
+  estados: ["Pendiente de revision"]
+
+# Rutas que no se analizan: código de la propia herramienta, datos del Parcial I y
+# ejemplos/, que tiene vulnerabilidades sembradas a propósito
+excluir: ["ejemplos/", "vulnminer/", "scripts/", "notebooks/", "data/", "tests/", ".github/"]
+
+# Falsos positivos aceptados, con justificación (los aprueba CODEOWNERS)
+excepciones: security/excepciones.yml

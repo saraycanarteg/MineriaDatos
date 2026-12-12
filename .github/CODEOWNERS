@@ -1,0 +1,9 @@
+# Dueños del pipeline, del modelo y de la política de seguridad.
+# Cada ruta lleva dos dueños: GitHub no deja que el autor apruebe su propio PR.
+# PENDIENTE: agregar el usuario de GitHub de Danny en cada línea.
+/.github/          @saraycanarteg
+/vulnminer/        @saraycanarteg
+/models/           @saraycanarteg
+/security/         @saraycanarteg
+/pyproject.toml    @saraycanarteg
+/scripts/ci/       @saraycanarteg

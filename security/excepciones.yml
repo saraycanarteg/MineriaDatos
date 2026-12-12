@@ -1,0 +1,11 @@
+# Falsos positivos aceptados. Cada excepción necesita una justificación y se aprueba
+# con la revisión de CODEOWNERS. Solo se usa si el falso positivo no se puede evitar
+# cambiando el código.
+#
+# excepciones:
+#   - archivo: services/auth-service/app/config.py   # ruta desde la raíz del repo
+#     cwe: CWE-798
+#     linea: 12                                       # opcional
+#     justificacion: "Valor de ejemplo para pruebas locales; en CI viene de JWT_SECRET"
+#     aprobado_por: "@saraycanarteg"
+excepciones: []
