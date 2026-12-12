@@ -19,6 +19,7 @@ de revisión en lugar de asignarle una categoría arbitraria.
 La herramienta CLI usa esta clase para predecir sin volver a entrenar.
 """
 
+import hashlib
 from pathlib import Path
 
 import joblib
@@ -31,6 +32,7 @@ from vulnminer.features import limpiar_codigo
 RAIZ = Path(__file__).resolve().parents[1]
 RUTA_MODELO = RAIZ / "models" / "modelo.joblib"
 RUTA_MAPEO = RAIZ / "data" / "mapeo_cwe_owasp.csv"
+NOMBRE_HASHES = "modelo.sha256"
 
 NO_VULNERABLE = "No vulnerable"
 REQUIERE_VERIFICACION = "Requiere verificacion"
@@ -49,6 +51,59 @@ def etiquetas_de_cwe(cwe, mapeo):
     return [e for e in (owasp, api) if e]
 
 
+class ErrorIntegridad(Exception):
+    """El archivo del modelo no coincide con el SHA-256 registrado."""
+
+
+def sha256(ruta):
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def registrar_hash(ruta):
+    """
+    Escribe o actualiza la línea del modelo en models/modelo.sha256, con el formato
+    de `sha256sum` (así también se puede comprobar con `sha256sum -c modelo.sha256`).
+    """
+    ruta = Path(ruta)
+    archivo = ruta.parent / NOMBRE_HASHES
+    lineas = {}
+    if archivo.is_file():
+        for linea in archivo.read_text(encoding="utf-8").splitlines():
+            if linea.strip():
+                valor, nombre = linea.split(maxsplit=1)
+                lineas[nombre.lstrip("*")] = valor
+    lineas[ruta.name] = sha256(ruta)
+    archivo.write_text("".join(f"{v}  {n}\n" for n, v in sorted(lineas.items())), encoding="utf-8", newline="\n")
+
+
+def verificar_integridad(ruta):
+    """
+    Compara el SHA-256 del modelo con el registrado en modelo.sha256 (misma carpeta).
+    Se hace antes de joblib.load, porque cargar un .joblib alterado puede ejecutar código.
+    Devuelve el hash verificado, o None si no hay hash registrado para ese archivo.
+    """
+    ruta = Path(ruta)
+    archivo = ruta.parent / NOMBRE_HASHES
+    if not archivo.is_file():
+        return None
+    esperado = None
+    for linea in archivo.read_text(encoding="utf-8").splitlines():
+        partes = linea.split(maxsplit=1)
+        if len(partes) == 2 and partes[1].lstrip("*") == ruta.name:
+            esperado = partes[0].lower()
+    if esperado is None:
+        return None
+    actual = sha256(ruta)
+    if actual != esperado:
+        raise ErrorIntegridad(f"el SHA-256 de {ruta.name} ({actual[:12]}…) no coincide con el registrado "
+                              f"en {NOMBRE_HASHES} ({esperado[:12]}…): el modelo fue modificado o está dañado")
+    return actual
+
+
 class ModeloVulnMiner:
     """Agrupa el preprocesador, los dos clasificadores, el mapeo y los umbrales."""
 
@@ -65,6 +120,7 @@ class ModeloVulnMiner:
     # ------------------------------------------------------------------ E/S
     def guardar(self, ruta=RUTA_MODELO):
         joblib.dump(self.__dict__, ruta)
+        registrar_hash(ruta)
 
     @classmethod
     def cargar(cls, ruta=RUTA_MODELO):

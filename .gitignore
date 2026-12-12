@@ -9,3 +9,5 @@ data/raw/
 
 # Carpeta temporal usada para armar el informe .docx
 docs/_docx_build/
+.pytest_cache/
+reportes/

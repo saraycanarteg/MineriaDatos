@@ -191,13 +191,24 @@ def _contexto(lineas_archivo, linea, radio=2):
     return [{"linea": n, "codigo": lineas_archivo[n - 1].rstrip()} for n in range(ini, fin + 1)]
 
 
-def analizar(raiz, modelo, estandares=("owasp2025", "api2023"), umbral=None, incluir_tests=False):
-    """Analiza el proyecto y devuelve un diccionario con el resultado completo."""
+def analizar(raiz, modelo, estandares=("owasp2025", "api2023"), umbral=None, incluir_tests=False,
+             excluir=None, solo=None):
+    """
+    Analiza el proyecto y devuelve un diccionario con el resultado completo.
+
+    excluir: función que recibe una ruta relativa a la raíz y dice si se omite (política).
+    solo: conjunto de rutas relativas a la raíz (por ejemplo, las del git diff de un PR).
+          Los microservicios se descubren en todo el proyecto, pero solo se analizan
+          esos archivos.
+    """
     t0 = time.time()
     raiz = Path(raiz).resolve()
     if umbral is not None:
         modelo.umbral_vulnerable = umbral
-    servicios = descubrir(raiz, incluir_tests=incluir_tests)
+    servicios = descubrir(raiz, incluir_tests=incluir_tests, excluir=excluir)
+    if solo is not None:
+        for s in servicios:
+            s.archivos = [a for a in s.archivos if a.ruta.relative_to(raiz).as_posix() in solo]
 
     casos, textos_archivo = [], {}
     for s in servicios:
