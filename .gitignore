@@ -6,3 +6,6 @@ __pycache__/
 # Repositorios fuente clonados por scripts/descargar_fuentes.py
 data/raw/
 *.egg-info/
+
+# Carpeta temporal usada para armar el informe .docx
+docs/_docx_build/
