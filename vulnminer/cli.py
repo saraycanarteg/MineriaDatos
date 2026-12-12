@@ -122,9 +122,17 @@ def _contexto(args, archivos_cambiados=None):
     }
 
 
+def _ruta_segura(ruta):
+    base = os.path.realpath(os.getcwd())
+    real = os.path.realpath(ruta)
+    if os.path.commonpath([base, real]) != base:
+        raise ErrorCLI(f"la ruta {ruta} queda fuera del directorio de trabajo")
+    return Path(real)
+
+
 def _leer_cambios(ruta):
     try:
-        texto = Path(ruta).read_text(encoding="utf-8")
+        texto = _ruta_segura(ruta).read_text(encoding="utf-8")
     except OSError as e:
         raise ErrorCLI(f"no se pudo leer --changed-files {ruta}: {e.strerror or e}") from e
     cambios = []
@@ -140,7 +148,7 @@ def _leer_cambios(ruta):
 def _escribir_reportes(resultado, salida, formatos):
     from vulnminer.reportes import guardar_html, guardar_json
 
-    salida = Path(salida)
+    salida = _ruta_segura(salida)
     salida.mkdir(parents=True, exist_ok=True)
     generados = []
     if "json" in formatos:

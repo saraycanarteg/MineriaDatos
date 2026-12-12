@@ -29,6 +29,11 @@ def escanear(proyecto, salida, *extra):
     return fin.value.code, json.loads(reporte.read_text(encoding="utf-8")) if reporte.exists() else None
 
 
+@pytest.fixture(autouse=True)
+def _cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+
 @pytest.fixture
 def proyecto(tmp_path):
     destino = tmp_path / "proyecto"
