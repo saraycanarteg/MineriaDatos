@@ -125,7 +125,7 @@ def _contexto(args, archivos_cambiados=None):
 def _ruta_segura(ruta):
     base = os.path.realpath(os.getcwd())
     real = os.path.realpath(os.path.join(base, ruta))
-    if os.path.commonpath([base, real]) != base:
+    if real != base and not real.startswith(base + os.sep):
         raise ErrorCLI(f"la ruta {ruta} queda fuera del directorio de trabajo")
     return Path(real)
 
