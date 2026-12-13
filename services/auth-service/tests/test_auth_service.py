@@ -62,7 +62,8 @@ def test_registro_rechaza_datos_no_validos(credenciales, cambios):
 def test_login_entrega_un_token_que_expira(credenciales):
     cabecera = registrar_y_entrar(credenciales)
     datos = jwt.decode(cabecera["Authorization"].split()[1], os.environ["JWT_SECRET"], algorithms=["HS256"])
-    assert datos["sub"] == "ana" and datos["rol"] == "cliente"
+    assert datos["sub"] == "ana"
+    assert datos["rol"] == "cliente"
     assert datos["exp"] > datetime.now(timezone.utc).timestamp()
 
 
