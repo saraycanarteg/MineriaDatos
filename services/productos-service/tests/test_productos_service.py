@@ -34,7 +34,12 @@ def test_listar_paginado():
     assert [p["id"] for p in cliente.get("/productos", params={"tamano": 2, "pagina": 2}).json()] == [3]
 
 
-@pytest.mark.parametrize("parametros", [{"tamano": 101}, {"tamano": 0}, {"pagina": 0}])
+def test_filtrar_por_precio():
+    respuesta = cliente.get("/productos", params={"precio_min": 20, "precio_max": 100})
+    assert [p["nombre"] for p in respuesta.json()] == ["Teclado"]
+
+
+@pytest.mark.parametrize("parametros", [{"tamano": 101}, {"tamano": 0}, {"pagina": 0}, {"precio_min": -1}])
 def test_limites_de_pagina(parametros):
     assert cliente.get("/productos", params=parametros).status_code == 422
 
