@@ -1,0 +1,31 @@
+# JWT_SECRET y ADMIN_CONTRASENA salen del entorno: nunca se escriben en el repo.
+x-healthcheck: &healthcheck
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+  interval: 5s
+  timeout: 3s
+  retries: 10
+
+services:
+  auth-service:
+    build: ./services/auth-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+      ADMIN_CONTRASENA: ${ADMIN_CONTRASENA:-}
+    ports: ["127.0.0.1:8001:8000"]
+    healthcheck: *healthcheck
+  productos-service:
+    build: ./services/productos-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+    ports: ["127.0.0.1:8002:8000"]
+    healthcheck: *healthcheck
+  pedidos-service:
+    build: ./services/pedidos-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+      URL_PRODUCTOS: http://productos-service:8000
+    depends_on:
+      productos-service:
+        condition: service_healthy
+    ports: ["127.0.0.1:8003:8000"]
+    healthcheck: *healthcheck
