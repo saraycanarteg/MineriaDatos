@@ -1,0 +1,33 @@
+name: Versión estable
+
+# Cada vez que una promoción test -> main se mergea, se registra la versión estable
+# con una etiqueta y una release (control "Registro de versión estable", E07).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Registrar versión estable
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # solo este job puede crear la etiqueta y la release
+    steps:
+      - name: Crear etiqueta y release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ETIQUETA: v1.0.${{ github.run_number }}
+        run: |
+          gh release create "$ETIQUETA" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Versión estable $ETIQUETA" \
+            --generate-notes
+          echo "Versión estable registrada: $ETIQUETA (${GITHUB_SHA:0:7})" >> "$GITHUB_STEP_SUMMARY"
