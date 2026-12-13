@@ -44,7 +44,8 @@ jobs:
           cache-dependency-path: |
             services/${{ matrix.servicio }}/requirements.lock
             tests/requirements.lock
-      - run: pip install --only-binary :all: --require-hashes -r services/${{ matrix.servicio }}/requirements.lock -r tests/requirements.lock
+      - run: |
+          pip install --only-binary :all: --require-hashes -r services/${{ matrix.servicio }}/requirements.lock -r tests/requirements.lock
       - run: pytest services/${{ matrix.servicio }}/tests
 
   pruebas-integracion:
@@ -66,7 +67,9 @@ jobs:
             echo "$variable=$valor" >> "$GITHUB_ENV"
           done
       - run: docker compose up -d --build --wait
-      - run: pip install --only-binary :all: --require-hashes -r tests/requirements.lock && pytest tests/integracion
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/integracion
       - if: always()
         run: docker compose logs; docker compose down -v
 
@@ -90,7 +93,9 @@ jobs:
             echo "$variable=$valor" >> "$GITHUB_ENV"
           done
       - run: docker compose up -d --build --wait
-      - run: pip install --only-binary :all: --require-hashes -r tests/requirements.lock && pytest tests/funcionales tests/api tests/auth
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/funcionales tests/api tests/auth
       - if: always()
         run: docker compose logs; docker compose down -v
 
