@@ -1,0 +1,58 @@
+name: Notificación Telegram
+
+# Corre cuando termina el Pipeline DevSecOps. Al ser un workflow aparte:
+# - usa la versión de este archivo que está en main: un PR no puede modificarlo;
+# - los secretos viven en el environment telegram (restringido a main): el código del PR nunca ve el token;
+# - el bloqueo del PR ya ocurrió y no depende de que este envío funcione (E12).
+on:
+  workflow_run:
+    workflows: [Pipeline DevSecOps]
+    types: [completed]
+
+permissions:
+  actions: read     # descargar el artefacto y listar los jobs del run que falló
+  contents: read
+
+jobs:
+  notificar:
+    name: Alerta de merge bloqueado
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    environment: telegram
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7   # código de main, no el del PR
+        with:
+          persist-credentials: false
+
+      - name: Descargar el reporte de VulnMiner
+        uses: actions/download-artifact@v8
+        continue-on-error: true      # si falló validar-ramas, VulnMiner no corrió y no hay reporte
+        with:
+          name: reporte-seguridad
+          path: ${{ runner.temp }}/reporte
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enviar alerta
+        continue-on-error: true      # E12: si Telegram falla, queda una advertencia en el log y nada más
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPOSITORIO: ${{ github.repository }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          AUTOR: ${{ github.event.workflow_run.actor.login }}
+          RAMA_ORIGEN: ${{ github.event.workflow_run.head_branch }}
+          RAMA_DESTINO: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
+          PR_NUMERO: ${{ github.event.workflow_run.pull_requests[0].number }}
+          CARPETA_REPORTE: ${{ runner.temp }}/reporte
+        run: |
+          # Jobs que fallaron en el run, para el motivo del bloqueo. Se pasan en el mismo paso
+          # (no por GITHUB_ENV) para que un nombre de job no pueda inyectar variables.
+          CONTROLES_FALLIDOS="$(gh api "repos/$REPOSITORIO/actions/runs/$RUN_ID/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "failure") | .name] | join(", ")' || true)"
+          export CONTROLES_FALLIDOS
+          python3 scripts/ci/notificar_telegram.py "$CARPETA_REPORTE"
