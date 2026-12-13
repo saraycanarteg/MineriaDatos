@@ -1,4 +1,181 @@
-# VulnMiner
+# VulnMiner · Pipeline DevSecOps
+
+Proyecto Integrador del Parcial II de Desarrollo de Software Seguro, Universidad de las Fuerzas Armadas ESPE.
+
+Integra **VulnMiner**, el modelo de minería de datos del Parcial I que clasifica vulnerabilidades según OWASP Top 10:2025 y OWASP API Security Top 10:2023, en un pipeline de GitHub Actions que protege el flujo `feature/*` → `dev` → `test` → `main` de tres microservicios FastAPI. Un pull request solo se integra si pasa todos los controles de seguridad, y cada bloqueo se notifica por Telegram.
+
+| Integrante | Frente |
+|---|---|
+| Saray | Modelo VulnMiner, política de bloqueo y configuración del repositorio |
+| Doménica | Microservicios y pruebas |
+| Danny | Workflows, protección de ramas, Telegram y documentación |
+
+## Contenido
+
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Flujo de ramas](#flujo-de-ramas)
+- [Pipeline](#pipeline)
+- [Arquitectura](#arquitectura)
+- [Configuración del repositorio](#configuración-del-repositorio)
+- [Ejecución en local](#ejecución-en-local)
+- [Notificaciones por Telegram](#notificaciones-por-telegram)
+- [Escenarios](#escenarios)
+- [Parcial I: el modelo VulnMiner](#parcial-i-el-modelo-vulnminer)
+
+## Estructura del repositorio
+
+```
+.github/
+  workflows/pipeline-pr.yml          controles en cada PR y DevSecOps Gate
+  workflows/notificar-telegram.yml   alerta de Telegram cuando el pipeline falla (workflow_run)
+  workflows/release-main.yml         etiqueta y release de cada versión estable en main
+  rulesets/proteccion-ramas.json     ruleset de dev, test y main, listo para importar
+  CODEOWNERS                         dueños de los workflows, el modelo y la política
+  pull_request_template.md
+services/                            auth-service, productos-service y pedidos-service (FastAPI)
+tests/                               pruebas de integración, funcionales, de API y de autenticación
+security/politica.yml                qué hallazgos de VulnMiner bloquean el merge
+security/excepciones.yml             falsos positivos aceptados, con justificación
+vulnminer/                           la CLI del modelo, con el modo CI
+models/modelo.joblib, modelo.sha256  modelo entrenado y su huella para verificar la integridad
+scripts/ci/notificar_telegram.py     arma y envía la alerta de Telegram
+docs/evidencias/                     evidencias de los escenarios E01 a E12
+docker-compose.yml                   los tres servicios con healthchecks
+```
+
+## Flujo de ramas
+
+```mermaid
+flowchart LR
+  F["feature/*"] -- PR --> D[dev]
+  D -- PR de promoción --> T[test]
+  T -- PR de promoción --> M[main]
+  M -- push --> R["Release v1.0.N"]
+```
+
+| Origen → destino | Permitido |
+|---|---|
+| `feature/*` → `dev` | Sí |
+| `dev` → `test` | Sí |
+| `test` → `main` | Sí |
+| Cualquier otro (por ejemplo `feature/*` → `main` o `dev` → `main`) | No: falla **Validación de ramas** |
+| Push directo a `dev`, `test` o `main` | No: lo rechaza el ruleset |
+
+GitHub no permite restringir la rama de origen de un PR. Por eso la valida el job `validar-ramas`, y el ruleset lo vuelve obligatorio al exigir el check **DevSecOps Gate**. Las promociones se integran solo con *merge commit*, para que `dev`, `test` y `main` no diverjan.
+
+## Pipeline
+
+`pipeline-pr.yml` corre en cada PR hacia `dev`, `test` o `main`, y de nuevo con cada commit nuevo en el PR. Los controles de `test` y `main` se activan según la rama destino.
+
+| Control | Job | dev | test | main |
+|---|---|:-:|:-:|:-:|
+| Validación de ramas | `validar-ramas` | ✓ | ✓ | ✓ |
+| Compilación de los 3 servicios | `compilacion` | ✓ | ✓ | ✓ |
+| Modelo de minería de datos sobre el `git diff` | `analisis-vulnminer` | ✓ | ✓ | ✓ |
+| Pruebas unitarias | `pruebas-unitarias` | ✓ | ✓ | ✓ |
+| Pruebas de integración con docker compose | `pruebas-integracion` | ✓ | ✓ | ✓ |
+| Pruebas funcionales, de API y de autenticación | `pruebas-sistema` | – | ✓ | ✓ |
+| Validación final: escaneo completo e integridad del modelo | `validacion-final` | – | – | ✓ |
+| Reporte de seguridad (JSON y HTML) | artefacto `reporte-seguridad` | ✓ | ✓ | ✓ |
+| Notificación de bloqueos | `notificar-telegram.yml` | ✓ | ✓ | ✓ |
+| Registro de versión estable | `release-main.yml` | – | – | ✓ |
+
+**DevSecOps Gate.** Es el único check obligatorio del ruleset. Corre siempre (`if: always()`) y falla si cualquier otro job falló o se canceló. Hace falta porque GitHub cuenta como éxito un job omitido aunque sea obligatorio: sin el Gate, un control que no llegó a correr dejaría pasar el merge.
+
+**Códigos de salida de VulnMiner.**
+- `0`: sin hallazgos bloqueantes.
+- `1`: hay hallazgos bloqueantes y el merge se bloquea.
+- `2`: el análisis no se completó (por ejemplo, la huella del modelo no coincide) y se bloquea de forma preventiva.
+
+Bloquean los hallazgos en estado «Requiere verificación» con severidad Crítica o Alta y confianza de al menos 0.55. Los detalles están en `security/politica.yml`.
+
+## Arquitectura
+
+<!-- Diagrama de arquitectura: sección de Saray -->
+
+## Configuración del repositorio
+
+Lo hace la persona administradora del repositorio, una sola vez.
+
+1. **Activar GitHub Actions:** *Settings → Actions → General → Allow all actions and reusable workflows*. En *Workflow permissions*, dejar **Read repository contents**: cada workflow pide solo los permisos que necesita.
+2. **Environment de Telegram:**
+   - En *Settings → Environments → New environment*, crear `telegram`.
+   - En *Deployment branches and tags*, elegir *Selected branches and tags* y agregar `main`.
+   - Agregar los secretos `TELEGRAM_BOT_TOKEN` (token del bot, de @BotFather) y `TELEGRAM_CHAT_ID` (id del grupo, el número negativo que devuelve `getUpdates`).
+   - El código de un PR nunca puede leer estos secretos.
+3. **Ruleset de protección de ramas:**
+   - Después de que **DevSecOps Gate** haya corrido al menos una vez, ir a *Settings → Rules → Rulesets → New ruleset → Import a ruleset* y subir `.github/rulesets/proteccion-ramas.json`.
+   - El ruleset protege `dev`, `test` y `main` así:
+     - sin borrado ni force push;
+     - solo por PR, con una aprobación;
+     - la aprobación se descarta con cada commit nuevo;
+     - revisión obligatoria de CODEOWNERS;
+     - **DevSecOps Gate** obligatorio;
+     - solo merge commit;
+     - sin lista de bypass, así que nadie salta los controles, ni la dueña del repositorio.
+4. **CODEOWNERS:** `.github/`, `vulnminer/`, `models/`, `security/`, `pyproject.toml` y `scripts/ci/` tienen dos dueños. GitHub no deja que el autor de un PR lo apruebe, así que siempre revisa la otra persona.
+
+## Ejecución en local
+
+Requisitos: Python 3.12, Docker con Docker Compose y git.
+
+**Microservicios y pruebas:**
+
+```bash
+export JWT_SECRET=$(openssl rand -hex 32) ADMIN_CONTRASENA=$(openssl rand -hex 16)
+docker compose up -d --build --wait
+```
+
+Cómo correr cada tipo de prueba y qué controla cada etapa: `docs/microservicios_y_pruebas.md`.
+
+**VulnMiner en modo CI** (lo mismo que hace el pipeline):
+
+```bash
+pip install -e .
+git diff --name-only --diff-filter=ACMR origin/dev...HEAD > cambios.txt
+vulnminer scan . --changed-files cambios.txt --policy security/politica.yml --format json,html --output reportes
+echo $?    # 0 aprobado, 1 bloqueado, 2 error
+```
+
+**Alerta de Telegram sin enviarla:**
+
+```bash
+python scripts/ci/notificar_telegram.py reportes --dry-run
+```
+
+## Notificaciones por Telegram
+
+Cuando el Pipeline DevSecOps falla, `notificar-telegram.yml` se dispara con `workflow_run`. Descarga el reporte de VulnMiner del run, consulta qué jobs fallaron y envía al grupo **VulnMiner Alertas** el repositorio, el desarrollador, el PR con sus ramas, el commit, el motivo, los microservicios afectados, las vulnerabilidades bloqueantes (severidad, OWASP, CWE, archivo y línea) y el enlace al run.
+
+Por qué va en un workflow aparte:
+- Corre con la versión de `main`, así que un PR no puede modificarlo.
+- Los secretos del environment `telegram` solo están disponibles desde `main`, así que el código de un PR nunca ve el token.
+- El bloqueo ya ocurrió antes, así que si Telegram falla, el resultado del PR no cambia. El script deja un `::warning::` y termina sin error (E12).
+
+El reporte viene de un PR, así que el script lo trata como datos no confiables: escapa el HTML, no envía fragmentos de código y nunca imprime el token.
+
+## Escenarios
+
+| ID | Escenario | Resultado esperado | Evidencia |
+|---|---|---|---|
+| E01 | `feature` → `dev` sin hallazgos | Gate en verde, merge habilitado | [E01](docs/evidencias/E01.md) |
+| E02 | `feature` → `dev` con vulnerabilidad | Bloqueado y alerta en Telegram | [E02](docs/evidencias/E02.md) |
+| E03 | `feature` → `test` | Bloqueado por Validación de ramas | [E03](docs/evidencias/E03.md) |
+| E04 | `feature` → `main` | Bloqueado por Validación de ramas | [E04](docs/evidencias/E04.md) |
+| E05 | `dev` → `main` | Bloqueado por Validación de ramas | [E05](docs/evidencias/E05.md) |
+| E06 | `dev` → `test` con controles exitosos | Promoción habilitada | [E06](docs/evidencias/E06.md) |
+| E07 | `test` → `main` con controles exitosos | Merge habilitado y release creada | [E07](docs/evidencias/E07.md) |
+| E08 | Fallo del modelo | Código 2, bloqueo preventivo | [E08](docs/evidencias/E08.md) |
+| E09 | Fallo de pruebas | Bloqueado | [E09](docs/evidencias/E09.md) |
+| E10 | Corrección con nuevo commit | El pipeline corre de nuevo y pasa | [E10](docs/evidencias/E10.md) |
+| E11 | Push directo a rama protegida | Rechazado por el ruleset (GH013) | [E11](docs/evidencias/E11.md) |
+| E12 | Fallo de Telegram | Advertencia en el log; el PR sigue bloqueado | [E12](docs/evidencias/E12.md) |
+
+Cada archivo explica cómo reproducir el escenario y enlaza el PR, el run y las capturas. Las alertas recibidas están en [docs/evidencias/TELEGRAM.md](docs/evidencias/TELEGRAM.md).
+
+---
+
+# Parcial I: el modelo VulnMiner
 
 Herramienta de minería de datos para clasificar posibles vulnerabilidades en proyectos de microservicios según OWASP Top 10:2025 y OWASP API Security Top 10:2023, desarrollada con la metodología SEMMA.
 
