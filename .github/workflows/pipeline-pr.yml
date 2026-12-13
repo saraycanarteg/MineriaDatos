@@ -1,0 +1,134 @@
+name: Pipeline DevSecOps
+
+on:
+  pull_request:
+    branches: [dev, test, main]
+    types: [opened, synchronize, reopened, edited] # synchronize = nuevo commit; edited = cambio de base
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Pendiente: analisis-vulnminer y validacion-final. Cada uno se agrega también al Gate.
+
+  validar-ramas:
+    name: Validación de ramas
+    runs-on: ubuntu-latest
+    env:
+      # Por variable de entorno y no con ${{ }} dentro del script: un nombre de rama
+      # puede contener comandos y se inyectarían en el shell.
+      ORIGEN: ${{ github.head_ref }}
+      DESTINO: ${{ github.base_ref }}
+    steps:
+      - name: Comprobar el flujo feature/* -> dev -> test -> main
+        run: |
+          case "$DESTINO:$ORIGEN" in
+            dev:feature/?*|test:dev|main:test)
+              echo "Flujo permitido: $ORIGEN -> $DESTINO" ;;
+            *)
+              echo "::error::Flujo no permitido: $ORIGEN -> $DESTINO. Solo se aceptan feature/* -> dev, dev -> test y test -> main."
+              exit 1 ;;
+          esac
+
+  compilacion:
+    name: Compilación
+    needs: validar-ramas
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [auth-service, productos-service, pedidos-service]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ${{ matrix.servicio }} services/${{ matrix.servicio }}
+
+  pruebas-unitarias:
+    name: Pruebas unitarias
+    needs: compilacion
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [auth-service, productos-service, pedidos-service]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            services/${{ matrix.servicio }}/requirements.lock
+            tests/requirements.lock
+      - run: |
+          pip install --only-binary :all: --require-hashes -r services/${{ matrix.servicio }}/requirements.lock -r tests/requirements.lock
+      - run: pytest services/${{ matrix.servicio }}/tests
+
+  pruebas-integracion:
+    name: Pruebas de integración
+    needs: pruebas-unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.lock
+      - name: Secretos de un solo uso para esta ejecución
+        run: |
+          for variable in JWT_SECRET ADMIN_CONTRASENA; do
+            valor=$(openssl rand -hex 32)
+            echo "::add-mask::$valor"
+            echo "$variable=$valor" >> "$GITHUB_ENV"
+          done
+      - run: docker compose up -d --build --wait
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/integracion
+      - if: always()
+        run: docker compose logs; docker compose down -v
+
+  pruebas-sistema:
+    name: Pruebas funcionales, de API y de autenticación
+    if: github.base_ref != 'dev'
+    needs: pruebas-integracion # sumar analisis-vulnminer cuando exista
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.lock
+      - name: Secretos de un solo uso para esta ejecución
+        run: |
+          for variable in JWT_SECRET ADMIN_CONTRASENA; do
+            valor=$(openssl rand -hex 32)
+            echo "::add-mask::$valor"
+            echo "$variable=$valor" >> "$GITHUB_ENV"
+          done
+      - run: docker compose up -d --build --wait
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/funcionales tests/api tests/auth
+      - if: always()
+        run: docker compose logs; docker compose down -v
+
+  devsecops-gate:
+    name: DevSecOps Gate # el único check obligatorio en los rulesets
+    if: always()
+    needs: [validar-ramas, compilacion, pruebas-unitarias, pruebas-integracion, pruebas-sistema]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          case "$RESULTADOS" in
+            *failure*|*cancelled*) echo "::error::Un control obligatorio falló: merge bloqueado"; exit 1 ;;
+            *) echo "Ningún control obligatorio falló" ;;
+          esac
