@@ -1,6 +1,6 @@
 # Microservicios
 
-Aquí van `auth-service`, `productos-service` y `pedidos-service` (FastAPI). Cada uno en su carpeta, con `requirements.txt`, `Dockerfile` y sus pruebas unitarias en `tests/`.
+Aquí van `auth-service`, `productos-service` y `pedidos-service` (FastAPI). Cada uno en su carpeta, con `requirements.txt`, `requirements.lock`, `Dockerfile` y sus pruebas unitarias en `tests/`.
 
 ## Cómo escribirlos para que VulnMiner los analice bien
 
@@ -19,3 +19,7 @@ git diff --name-only --diff-filter=ACMR dev...HEAD > cambios.txt
 vulnminer scan . --changed-files cambios.txt --policy security/politica.yml --output reportes
 echo $?    # 0 = aprobado, 1 = bloqueado, 2 = error
 ```
+
+Al escribir los servicios apareció un falso positivo más: el modelo marca `bcrypt.hashpw` como hash débil (CWE-328, Alta, 0.62). `auth-service` usa `hashlib.scrypt`, también recomendado por OWASP para contraseñas.
+
+Cómo correrlos, probarlos y qué controla cada etapa: [`docs/microservicios_y_pruebas.md`](../docs/microservicios_y_pruebas.md).
