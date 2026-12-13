@@ -13,11 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Pendiente: validar-ramas (y `needs: validar-ramas` en compilacion),
-  # analisis-vulnminer y validacion-final. Cada uno se agrega también al Gate.
+  # Pendiente: analisis-vulnminer y validacion-final. Cada uno se agrega también al Gate.
+
+  validar-ramas:
+    name: Validación de ramas
+    runs-on: ubuntu-latest
+    env:
+      # Por variable de entorno y no con ${{ }} dentro del script: un nombre de rama
+      # puede contener comandos y se inyectarían en el shell.
+      ORIGEN: ${{ github.head_ref }}
+      DESTINO: ${{ github.base_ref }}
+    steps:
+      - name: Comprobar el flujo feature/* -> dev -> test -> main
+        run: |
+          case "$DESTINO:$ORIGEN" in
+            dev:feature/?*|test:dev|main:test)
+              echo "Flujo permitido: $ORIGEN -> $DESTINO" ;;
+            *)
+              echo "::error::Flujo no permitido: $ORIGEN -> $DESTINO. Solo se aceptan feature/* -> dev, dev -> test y test -> main."
+              exit 1 ;;
+          esac
 
   compilacion:
     name: Compilación
+    needs: validar-ramas
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -102,7 +121,7 @@ jobs:
   devsecops-gate:
     name: DevSecOps Gate # el único check obligatorio en los rulesets
     if: always()
-    needs: [compilacion, pruebas-unitarias, pruebas-integracion, pruebas-sistema]
+    needs: [validar-ramas, compilacion, pruebas-unitarias, pruebas-integracion, pruebas-sistema]
     runs-on: ubuntu-latest
     steps:
       - env:
