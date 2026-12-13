@@ -16,6 +16,7 @@ Integra **VulnMiner**, el modelo de minería de datos del Parcial I que clasific
 - [Flujo de ramas](#flujo-de-ramas)
 - [Pipeline](#pipeline)
 - [Arquitectura](#arquitectura)
+- [El modelo en el pipeline](#el-modelo-en-el-pipeline)
 - [Configuración del repositorio](#configuración-del-repositorio)
 - [Ejecución en local](#ejecución-en-local)
 - [Notificaciones por Telegram](#notificaciones-por-telegram)
@@ -91,7 +92,88 @@ Bloquean los hallazgos en estado «Requiere verificación» con severidad Críti
 
 ## Arquitectura
 
-<!-- Diagrama de arquitectura: sección de Saray -->
+```mermaid
+flowchart TB
+  DEV["Desarrollador<br/>feature/*"] -- "git push + PR" --> GH
+
+  subgraph GH["GitHub · saraycanarteg/MineriaDatos"]
+    direction TB
+    RS["Ruleset dev · test · main<br/>sin push directo, 1 aprobación, CODEOWNERS,<br/>DevSecOps Gate obligatorio, solo merge commit"]
+    subgraph PIPE["pipeline-pr.yml (código del PR, permisos de solo lectura)"]
+      direction TB
+      VR["Validación de ramas"] --> VM["Modelo de minería de datos<br/>VulnMiner sobre el git diff"]
+      VR --> CO["Compilación"] --> PU["Pruebas unitarias"] --> PI["Pruebas de integración<br/>docker compose"]
+      PI --> PS["Funcionales, API y auth<br/>(test y main)"]
+      VM --> PS
+      PS --> VF["Validación final<br/>(solo main)"]
+      VM & PS & VF --> GATE{"DevSecOps Gate"}
+    end
+    TG["notificar-telegram.yml<br/>(workflow_run, código de main,<br/>environment telegram)"]
+    REL["release-main.yml<br/>etiqueta v1.0.N"]
+  end
+
+  subgraph VMI["VulnMiner (vulnminer/, models/)"]
+    direction LR
+    HASH["SHA-256 de<br/>modelo.sha256"] --> MOD["SVM lineales calibradas<br/>detección + CWE"] --> MAP["CWE → OWASP 2025<br/>y API 2023"] --> POL["security/politica.yml<br/>código 0 / 1 / 2"]
+  end
+  VM -. usa .-> VMI
+  VM -- "artefacto reporte-seguridad (JSON y HTML)" --> TG
+
+  subgraph SVC["Microservicios FastAPI (services/)"]
+    direction LR
+    AUTH["auth-service<br/>registro, login JWT"] ~~~ PROD["productos-service<br/>catálogo, escritura admin"]
+    PED["pedidos-service<br/>pedidos del dueño"] -- "HTTP: precio del producto" --> PROD
+  end
+  CO -. construye .-> SVC
+
+  GATE -- "falla" --> BLOQ["Merge bloqueado"]
+  GATE -- "pasa" --> OK["Merge habilitado"]
+  RS -. exige .-> GATE
+  BLOQ -. "workflow_run" .-> TG --> TEL["Grupo de Telegram<br/>VulnMiner Alertas"]
+  OK -- "promoción test → main" --> REL
+```
+
+Tres piezas se encuentran en cada pull request:
+
+- **Los microservicios** (`services/`): tres servicios FastAPI con datos en memoria, levantados con `docker-compose.yml`. `pedidos-service` consulta el precio en `productos-service` por HTTP, y los tres validan el mismo JWT, firmado con un `JWT_SECRET` que viene del entorno.
+- **El pipeline** (`.github/workflows/`): `pipeline-pr.yml` corre con el código del PR y solo permisos de lectura. El **DevSecOps Gate** resume todos sus jobs y es el único check que exige el ruleset. La notificación va en otro workflow que corre con el código de `main`, así que un PR no puede leer el token de Telegram ni cambiar el resultado del bloqueo.
+- **El modelo** (`vulnminer/`, `models/`): la CLI del Parcial I con el modo CI. Antes de cargar el `.joblib` verifica su SHA-256, analiza los archivos del diff, clasifica cada hallazgo en OWASP y la política decide si bloquea.
+
+## El modelo en el pipeline
+
+**Cómo se construyó (SEMMA, Parcial I).** El dataset tiene 2383 fragmentos (1197 vulnerables y 1186 seguros) de OWASP Benchmark Java y Python y de casos controlados del equipo con estilo de microservicio (riesgos de API, autenticación, configuración y dependencias). Cada fragmento se representa con TF-IDF de unigramas y bigramas (5000 términos) y 63 indicadores de seguridad ponderados. Dos SVM lineales calibradas hacen el trabajo: una decide si el fragmento es vulnerable y la otra predice el CWE. En la partición de prueba, la detección logra **F1 0.846 y AUC-ROC 0.929**, y el CWE se acierta en el 90 % de los fragmentos. El detalle está en `docs/informe_tecnico.md` y en los notebooks `01` a `05`.
+
+**De CWE a OWASP.** El modelo no predice la categoría OWASP directamente: predice el CWE, y la tabla `data/mapeo_cwe_owasp.csv` lo traduce a OWASP Top 10:2025 y a API Security Top 10:2023 (por ejemplo, CWE-502 → A08:2025, y CWE-639 → A01:2025 y API1:2023). Si la confianza en el CWE no alcanza el umbral, el hallazgo queda **«Pendiente de revisión»** con un CWE sugerido.
+
+**Qué bloquea** (`security/politica.yml`, decisión D4 del plan):
+
+| Hallazgo | Efecto |
+|---|---|
+| «Requiere verificación», severidad Crítica o Alta y confianza de al menos 0.55 | **Bloquea** (`bloqueante: true`) |
+| «Pendiente de revisión», o CWE-1104 en `requirements.txt` | Advertencia: se reporta y no bloquea |
+| Coincide con `security/excepciones.yml` (archivo, CWE y justificación) | Advertencia; la excepción la aprueba CODEOWNERS |
+| En `ejemplos/`, `vulnminer/`, `scripts/`, `notebooks/`, `data/`, `tests/` o `.github/` | No se analiza |
+
+**Códigos de salida.**
+
+| Código | `resultado.estado` | Cuándo | Efecto en el pipeline |
+|---|---|---|---|
+| 0 | `APROBADO` | Ningún hallazgo bloqueante | El job pasa |
+| 1 | `RECHAZADO` | Al menos un hallazgo bloqueante | El job falla y el Gate bloquea el merge |
+| 2 | `ERROR` | El modelo no coincide con su SHA-256, no carga, la política no es válida o falla cualquier otra cosa | Bloqueo preventivo: un error nunca aprueba |
+
+**Reporte JSON** (`analisis.json`, artefacto `reporte-seguridad`). Los bloques van en este orden:
+- `herramienta`: versión de VulnMiner, algoritmos, umbrales y `sha256` del modelo.
+- `resultado`: `estado`, `codigo_salida`, `bloqueantes`, `advertencias`, `exceptuados`, `motivo` y la política aplicada.
+- `contexto`: `modo` (diff o completo), `commit`, `pull_request`, `autor`, `rama_origen`, `rama_destino`, `repositorio`, `url_run` y `archivos_cambiados`.
+- `proyecto`, `resumen`, `microservicios` y `categorias`: qué se analizó y los conteos por severidad, estado y categoría.
+- `hallazgos`: uno por problema, con:
+  - ubicación: `servicio`, `ruta_en_proyecto` y `linea`;
+  - clasificación: `owasp2025`, `api2023` y `cwe` (o `cwe_sugerido`);
+  - evaluación: `severidad`, `confianza`, `descripcion`, `recomendacion` y `estado`;
+  - decisión de la política: `bloqueante`, `advertencia` y `excepcion`.
+
+**Calibración con el código real.** El escaneo completo de los tres servicios, las pruebas y el compose con esta política da **APROBADO (código 0)**, con 9 advertencias «Pendiente de revisión» y ningún bloqueante. Los parches de `ejemplos/parches-e02/` dan código 1 (`pickle.loads`: Crítica, A08:2025, confianza 0.89). Lo comprueba `pytest tests/vulnminer`, que el job del modelo corre en cada PR.
 
 ## Configuración del repositorio
 
