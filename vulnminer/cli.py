@@ -232,7 +232,7 @@ def _reportar_error(args, motivo):
         cambios = None
     try:
         _escribir_reportes(resultado_error(motivo, _contexto(args, cambios)), args.output, ["json"])
-    except OSError as e:
+    except (OSError, ErrorCLI) as e:   # p. ej., --output fuera del directorio de trabajo: igual sale con 2
         print(f"Error: tampoco se pudo escribir el reporte de error: {e}", file=sys.stderr)
 
 

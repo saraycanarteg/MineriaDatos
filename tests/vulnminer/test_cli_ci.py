@@ -145,3 +145,10 @@ def test_codigo_2_ruta_inexistente(tmp_path):
     with pytest.raises(SystemExit) as fin:
         main(["scan", str(tmp_path / "no-existe"), "--format", "json", "--output", str(tmp_path / "rep")])
     assert fin.value.code == 2
+
+
+def test_codigo_2_salida_fuera_del_directorio(proyecto):
+    """Si ni el reporte de error se puede escribir, el código sigue siendo 2 y no 1."""
+    with pytest.raises(SystemExit) as fin:
+        main(["scan", str(proyecto), "--format", "json", "--output", "../fuera", "--policy", str(POLITICA)])
+    assert fin.value.code == 2
