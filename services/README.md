@@ -1,6 +1,6 @@
 # Microservicios
 
-Aquí van `auth-service`, `productos-service` y `pedidos-service` (FastAPI). Cada uno en su carpeta, con `requirements.txt`, `Dockerfile` y sus pruebas unitarias en `tests/`.
+Aquí van `auth-service`, `productos-service` y `pedidos-service` (FastAPI). Cada uno en su carpeta, con `requirements.txt`, `requirements.lock`, `Dockerfile` y sus pruebas unitarias en `tests/`.
 
 ## Cómo escribirlos para que VulnMiner los analice bien
 

@@ -38,6 +38,14 @@ docker compose up -d --build --wait
 
 El administrador es el usuario `admin` con la contraseña de `ADMIN_CONTRASENA`. Para detener todo: `docker compose down -v`.
 
+## Dependencias
+
+`requirements.txt` lista las dependencias directas. Las imágenes y el pipeline instalan desde `requirements.lock`, que fija también las indirectas con su hash (`--require-hashes --only-binary :all:`). Si cambias un `requirements.txt`, regenera su lock con Python 3.12 en Linux, desde la carpeta que lo contiene:
+
+```bash
+docker run --rm -v "$PWD:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements.lock requirements.txt"
+```
+
 ## Pruebas
 
 Las unitarias no necesitan Docker:
