@@ -1,4 +1,5 @@
 import os
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
@@ -55,5 +56,5 @@ def login(datos: Credenciales):
 
 
 @router.get("/auth/me", response_model=Usuario)
-def me(usuario: dict = Depends(usuario_actual)):
+def me(usuario: Annotated[dict, Depends(usuario_actual)]):
     return Usuario(usuario=usuario["sub"], rol=usuario["rol"])
