@@ -48,11 +48,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: pyproject.toml
-      # Instala la CLI con las versiones exactas de pyproject.toml: con otras, el .joblib no carga
-      - run: pip install -e ".[dev]"
+          cache-dependency-path: vulnminer/requirements.lock
+      # Versiones exactas con hash y solo wheels: con otras versiones el .joblib no carga, y no se
+      # ejecuta ningún script de instalación. La CLI corre desde el checkout con python -m.
+      - name: Instalar dependencias de VulnMiner
+        run: |
+          pip install --only-binary :all: --require-hashes -r vulnminer/requirements.lock
       - name: Pruebas de la CLI (códigos 0, 1 y 2)
-        run: pytest tests/vulnminer -q
+        run: python -m pytest tests/vulnminer -q
       - name: Identificar cambios (git diff)
         run: git diff --name-only --diff-filter=ACMR "origin/$DESTINO...HEAD" | tee cambios.txt
       - name: Ejecutar VulnMiner
@@ -63,7 +66,7 @@ jobs:
           AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
           set +e
-          vulnminer scan . --changed-files cambios.txt --policy security/politica.yml \
+          python -m vulnminer.cli scan . --changed-files cambios.txt --policy security/politica.yml \
             --commit "$COMMIT" --pr "$PR" --author "$AUTOR" --source "$ORIGEN" --target "$DESTINO" \
             --format json,html --output reportes
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
@@ -188,12 +191,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: vulnminer/requirements.lock
       # Estricto: falla también si falta el archivo de hashes o la línea de un modelo
       - name: Integridad del modelo (SHA-256)
         working-directory: models
         run: tr -d '\r' < modelo.sha256 | sha256sum --check --strict # el archivo se generó en Windows (CRLF)
-      - run: pip install -e .
+      - name: Instalar dependencias de VulnMiner
+        run: |
+          pip install --only-binary :all: --require-hashes -r vulnminer/requirements.lock
       - name: Escaneo completo del repositorio (no solo el diff)
         id: scan
         env:
@@ -202,7 +207,7 @@ jobs:
           AUTOR: ${{ github.event.pull_request.user.login }}
         run: |
           set +e
-          vulnminer scan . --policy security/politica.yml \
+          python -m vulnminer.cli scan . --policy security/politica.yml \
             --commit "$COMMIT" --pr "$PR" --author "$AUTOR" --source "$ORIGEN" --target main \
             --format json,html --output reportes-final
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
