@@ -1,0 +1,1001 @@
+{
+  "herramienta": {
+    "nombre": "VulnMiner",
+    "version": "1.0.0",
+    "modelo": {
+      "deteccion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 10
+        },
+        "sobremuestreo": true
+      },
+      "tipificacion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 1
+        },
+        "sobremuestreo": false
+      },
+      "fecha_entrenamiento": "2026-11-30",
+      "umbral_vulnerable": 0.55,
+      "umbral_categoria": 0.55,
+      "sha256": "342e0ea44ed280c39b3e9919476f239b3e9d859306db6aec0e5f4956a09a9c77"
+    }
+  },
+  "resultado": {
+    "estado": "APROBADO",
+    "codigo_salida": 0,
+    "bloqueantes": 0,
+    "advertencias": 9,
+    "exceptuados": 0,
+    "motivo": "Sin hallazgos bloqueantes",
+    "politica": {
+      "origen": "security/politica.yml",
+      "bloquear": {
+        "estados": [
+          "Requiere verificacion"
+        ],
+        "severidades": [
+          "Critica",
+          "Alta"
+        ],
+        "confianza_minima": 0.55
+      },
+      "advertir": {
+        "estados": [
+          "Pendiente de revision"
+        ],
+        "cwe": [
+          "CWE-1104"
+        ]
+      },
+      "excluir": [
+        "ejemplos/",
+        "vulnminer/",
+        "scripts/",
+        "notebooks/",
+        "data/",
+        "tests/",
+        ".github/"
+      ],
+      "excepciones": 0
+    }
+  },
+  "contexto": {
+    "modo": "diff",
+    "commit": "dad4d3484d91a6ca8039211c5164866ec43f50b9",
+    "pull_request": "21",
+    "autor": "domenicole",
+    "rama_origen": "test",
+    "rama_destino": "main",
+    "repositorio": "saraycanarteg/MineriaDatos",
+    "url_run": "https://github.com/saraycanarteg/MineriaDatos/actions/runs/49439384817",
+    "archivos_cambiados": [
+      ".github/pull_request_template.md",
+      ".github/rulesets/proteccion-ramas.json",
+      ".github/workflows/notificar-telegram.yml",
+      ".github/workflows/pipeline-pr.yml",
+      ".github/workflows/release-main.yml",
+      ".gitignore",
+      ".sonarcloud.properties",
+      "README.md",
+      "docker-compose.yml",
+      "docs/evidencias/AlertaTelegram.png",
+      "docs/evidencias/E01.md",
+      "docs/evidencias/E02.md",
+      "docs/evidencias/E03.md",
+      "docs/evidencias/E04.md",
+      "docs/evidencias/E05.md",
+      "docs/evidencias/E06.md",
+      "docs/evidencias/E07.md",
+      "docs/evidencias/E08.md",
+      "docs/evidencias/E09.md",
+      "docs/evidencias/E10.md",
+      "docs/evidencias/E11.md",
+      "docs/evidencias/E12.md",
+      "docs/evidencias/README.md",
+      "docs/evidencias/TELEGRAM.md",
+      "docs/microservicios_y_pruebas.md",
+      "ejemplos/parches-e02/README.md",
+      "ejemplos/parches-e02/facturas_comando.py",
+      "ejemplos/parches-e02/pedidos_asignacion.py",
+      "ejemplos/parches-e02/reportes_pickle.py",
+      "ejemplos/parches-e02/reportes_pickle_corregido.py",
+      "ejemplos/parches-e02/seguridad_jwt.py",
+      "models/modelo.sha256",
+      "pyproject.toml",
+      "requirements.txt",
+      "scripts/ci/notificar_telegram.py",
+      "scripts/entrenar.py",
+      "security/politica.yml",
+      "services/README.md",
+      "services/auth-service/.dockerignore",
+      "services/auth-service/Dockerfile",
+      "services/auth-service/app/__init__.py",
+      "services/auth-service/app/main.py",
+      "services/auth-service/app/routers/__init__.py",
+      "services/auth-service/app/routers/auth.py",
+      "services/auth-service/app/seguridad.py",
+      "services/auth-service/requirements.lock",
+      "services/auth-service/requirements.txt",
+      "services/auth-service/tests/conftest.py",
+      "services/auth-service/tests/test_auth_service.py",
+      "services/pedidos-service/.dockerignore",
+      "services/pedidos-service/Dockerfile",
+      "services/pedidos-service/app/__init__.py",
+      "services/pedidos-service/app/main.py",
+      "services/pedidos-service/app/routers/__init__.py",
+      "services/pedidos-service/app/routers/pedidos.py",
+      "services/pedidos-service/app/routers/reportes_pickle.py",
+      "services/pedidos-service/app/seguridad.py",
+      "services/pedidos-service/requirements.lock",
+      "services/pedidos-service/requirements.txt",
+      "services/pedidos-service/tests/conftest.py",
+      "services/pedidos-service/tests/test_pedidos_service.py",
+      "services/productos-service/.dockerignore",
+      "services/productos-service/Dockerfile",
+      "services/productos-service/app/__init__.py",
+      "services/productos-service/app/main.py",
+      "services/productos-service/app/routers/__init__.py",
+      "services/productos-service/app/routers/productos.py",
+      "services/productos-service/app/seguridad.py",
+      "services/productos-service/requirements.lock",
+      "services/productos-service/requirements.txt",
+      "services/productos-service/tests/conftest.py",
+      "services/productos-service/tests/test_productos_service.py",
+      "tests/api/test_api_contrato.py",
+      "tests/auth/test_auth_acceso.py",
+      "tests/conftest.py",
+      "tests/funcionales/test_func_compra.py",
+      "tests/integracion/test_int_servicios.py",
+      "tests/requirements.lock",
+      "tests/requirements.txt",
+      "tests/vulnminer/proyectos/limpio/docker-compose.yml",
+      "tests/vulnminer/proyectos/limpio/services/auth-service/Dockerfile",
+      "tests/vulnminer/proyectos/limpio/services/auth-service/app/main.py",
+      "tests/vulnminer/proyectos/limpio/services/auth-service/app/routers/endpoints.py",
+      "tests/vulnminer/proyectos/limpio/services/auth-service/app/seguridad.py",
+      "tests/vulnminer/proyectos/limpio/services/auth-service/requirements.txt",
+      "tests/vulnminer/proyectos/limpio/services/pedidos-service/Dockerfile",
+      "tests/vulnminer/proyectos/limpio/services/pedidos-service/app/main.py",
+      "tests/vulnminer/proyectos/limpio/services/pedidos-service/app/routers/endpoints.py",
+      "tests/vulnminer/proyectos/limpio/services/pedidos-service/app/seguridad.py",
+      "tests/vulnminer/proyectos/limpio/services/pedidos-service/requirements.txt",
+      "tests/vulnminer/proyectos/limpio/services/productos-service/Dockerfile",
+      "tests/vulnminer/proyectos/limpio/services/productos-service/app/main.py",
+      "tests/vulnminer/proyectos/limpio/services/productos-service/app/routers/endpoints.py",
+      "tests/vulnminer/proyectos/limpio/services/productos-service/app/seguridad.py",
+      "tests/vulnminer/proyectos/limpio/services/productos-service/requirements.txt",
+      "tests/vulnminer/test_cli_ci.py",
+      "vulnminer/analisis.py",
+      "vulnminer/cli.py",
+      "vulnminer/descubrimiento.py",
+      "vulnminer/fragmentos.py",
+      "vulnminer/modelo.py",
+      "vulnminer/politica.py",
+      "vulnminer/reportes.py",
+      "vulnminer/requirements.lock"
+    ]
+  },
+  "proyecto": {
+    "nombre": "MineriaDatos",
+    "ruta": "/home/runner/work/MineriaDatos/MineriaDatos",
+    "fecha_analisis": "2026-12-15T01:34:49",
+    "estandares": [
+      "OWASP Top 10:2025",
+      "OWASP API Security Top 10:2023"
+    ],
+    "duracion_segundos": 0.15
+  },
+  "resumen": {
+    "microservicios": 3,
+    "archivos_analizados": 24,
+    "archivos_no_soportados": 0,
+    "fragmentos_analizados": 44,
+    "hallazgos": 9,
+    "por_severidad": {
+      "Alta": 3,
+      "Media": 6
+    },
+    "por_estado": {
+      "Requiere verificacion": 3,
+      "Pendiente de revision": 6
+    }
+  },
+  "microservicios": [
+    {
+      "nombre": "auth-service",
+      "ruta": "services/auth-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 7,
+      "fragmentos_analizados": 17,
+      "archivos_no_soportados": [],
+      "hallazgos": 3
+    },
+    {
+      "nombre": "pedidos-service",
+      "ruta": "services/pedidos-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 8,
+      "fragmentos_analizados": 12,
+      "archivos_no_soportados": [],
+      "hallazgos": 3
+    },
+    {
+      "nombre": "productos-service",
+      "ruta": "services/productos-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 7,
+      "fragmentos_analizados": 13,
+      "archivos_no_soportados": [],
+      "hallazgos": 3
+    },
+    {
+      "nombre": "MineriaDatos (raiz)",
+      "ruta": ".",
+      "es_raiz_del_proyecto": true,
+      "tecnologias": [],
+      "lenguajes": [],
+      "archivos_analizados": 2,
+      "fragmentos_analizados": 2,
+      "archivos_no_soportados": [],
+      "hallazgos": 0
+    }
+  ],
+  "categorias": {
+    "owasp2025": [
+      {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A02:2025",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software",
+        "hallazgos": 3,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A04:2025",
+        "nombre": "Fallas criptográficas",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A05:2025",
+        "nombre": "Inyección",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A06:2025",
+        "nombre": "Diseño inseguro",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A07:2025",
+        "nombre": "Fallas de autenticación",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A08:2025",
+        "nombre": "Fallas en la integridad del software o de los datos",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A09:2025",
+        "nombre": "Fallas en el registro, alerta y monitoreo de seguridad",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A10:2025",
+        "nombre": "Manejo inadecuado de condiciones excepcionales",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      }
+    ],
+    "api2023": [
+      {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API2:2023",
+        "nombre": "Autenticación incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API3:2023",
+        "nombre": "Autorización incorrecta a nivel de propiedades del objeto",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API4:2023",
+        "nombre": "Consumo ilimitado de recursos",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API5:2023",
+        "nombre": "Autorización incorrecta a nivel de función",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API6:2023",
+        "nombre": "Acceso ilimitado a flujos de negocio sensibles",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Depende de la lógica de negocio; requiere análisis dinámico."
+      },
+      {
+        "codigo": "API7:2023",
+        "nombre": "Falsificación de solicitudes del lado del servidor",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API8:2023",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API9:2023",
+        "nombre": "Gestión inadecuada del inventario de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Es un problema de inventario y despliegue, no visible en un archivo aislado."
+      },
+      {
+        "codigo": "API10:2023",
+        "nombre": "Consumo inseguro de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Requiere conocer la confianza depositada en APIs de terceros."
+      }
+    ]
+  },
+  "aviso": "Los hallazgos son potenciales y deben verificarse. La confianza indica la certeza del modelo sobre la presencia del patrón, no la gravedad. Las categorías de autorización a nivel de objeto o función, lógica de negocio y monitoreo requieren validación dinámica o revisión manual.",
+  "hallazgos": [
+    {
+      "id": "VM-001",
+      "servicio": "auth-service",
+      "archivo": "requirements.txt",
+      "ruta_en_proyecto": "services/auth-service/requirements.txt",
+      "linea": 3,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 4
+      },
+      "tipo_archivo": "requirements",
+      "descripcion": "Dependencia con versión desactualizada o con vulnerabilidades conocidas",
+      "evidencia": {
+        "codigo": "pydantic==2.14.4",
+        "contexto": [
+          {
+            "linea": 1,
+            "codigo": "fastapi==0.168.0"
+          },
+          {
+            "linea": 2,
+            "codigo": "uvicorn==0.56.0"
+          },
+          {
+            "linea": 3,
+            "codigo": "pydantic==2.14.4"
+          },
+          {
+            "linea": 4,
+            "codigo": "pyjwt==2.15.1"
+          },
+          {
+            "linea": 5,
+            "codigo": ""
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "pydantic",
+          "fastapi",
+          "uvicorn"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-1104",
+        "nombre": "Use of Unmaintained Third Party Components"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.666,
+      "confianza_categoria": 0.705,
+      "severidad": "Alta",
+      "justificacion_severidad": "Las dependencias con CVE públicos tienen exploits disponibles (por ejemplo, log4j 2.14.1).",
+      "recomendacion": "Actualizar a la versión vigente, fijar versiones y revisar las dependencias con una herramienta de análisis de composición (OWASP Dependency-Check, pip-audit, npm audit).",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-002",
+      "servicio": "productos-service",
+      "archivo": "requirements.txt",
+      "ruta_en_proyecto": "services/productos-service/requirements.txt",
+      "linea": 3,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 4
+      },
+      "tipo_archivo": "requirements",
+      "descripcion": "Dependencia con versión desactualizada o con vulnerabilidades conocidas",
+      "evidencia": {
+        "codigo": "pydantic==2.14.4",
+        "contexto": [
+          {
+            "linea": 1,
+            "codigo": "fastapi==0.168.0"
+          },
+          {
+            "linea": 2,
+            "codigo": "uvicorn==0.56.0"
+          },
+          {
+            "linea": 3,
+            "codigo": "pydantic==2.14.4"
+          },
+          {
+            "linea": 4,
+            "codigo": "pyjwt==2.15.1"
+          },
+          {
+            "linea": 5,
+            "codigo": ""
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "pydantic",
+          "fastapi",
+          "uvicorn"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-1104",
+        "nombre": "Use of Unmaintained Third Party Components"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.666,
+      "confianza_categoria": 0.705,
+      "severidad": "Alta",
+      "justificacion_severidad": "Las dependencias con CVE públicos tienen exploits disponibles (por ejemplo, log4j 2.14.1).",
+      "recomendacion": "Actualizar a la versión vigente, fijar versiones y revisar las dependencias con una herramienta de análisis de composición (OWASP Dependency-Check, pip-audit, npm audit).",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-003",
+      "servicio": "pedidos-service",
+      "archivo": "requirements.txt",
+      "ruta_en_proyecto": "services/pedidos-service/requirements.txt",
+      "linea": 3,
+      "fragmento": {
+        "nombre": "archivo completo",
+        "linea_inicio": 1,
+        "linea_fin": 5
+      },
+      "tipo_archivo": "requirements",
+      "descripcion": "Dependencia con versión desactualizada o con vulnerabilidades conocidas",
+      "evidencia": {
+        "codigo": "pydantic==2.14.4",
+        "contexto": [
+          {
+            "linea": 1,
+            "codigo": "fastapi==0.168.0"
+          },
+          {
+            "linea": 2,
+            "codigo": "uvicorn==0.56.0"
+          },
+          {
+            "linea": 3,
+            "codigo": "pydantic==2.14.4"
+          },
+          {
+            "linea": 4,
+            "codigo": "pyjwt==2.15.1"
+          },
+          {
+            "linea": 5,
+            "codigo": "httpx==0.29.0"
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "pydantic",
+          "fastapi",
+          "uvicorn"
+        ]
+      },
+      "owasp2025": {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software"
+      },
+      "api2023": null,
+      "cwe": {
+        "id": "CWE-1104",
+        "nombre": "Use of Unmaintained Third Party Components"
+      },
+      "cwe_sugerido": null,
+      "confianza": 0.56,
+      "confianza_categoria": 0.78,
+      "severidad": "Alta",
+      "justificacion_severidad": "Las dependencias con CVE públicos tienen exploits disponibles (por ejemplo, log4j 2.14.1).",
+      "recomendacion": "Actualizar a la versión vigente, fijar versiones y revisar las dependencias con una herramienta de análisis de composición (OWASP Dependency-Check, pip-audit, npm audit).",
+      "estado": "Requiere verificacion",
+      "requiere_revision_manual": false,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-004",
+      "servicio": "productos-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/productos-service/app/main.py",
+      "linea": 6,
+      "fragmento": {
+        "nombre": "nivel de modulo",
+        "linea_inicio": 5,
+        "linea_fin": 6
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "app.include_router(router)",
+        "contexto": [
+          {
+            "linea": 4,
+            "codigo": ""
+          },
+          {
+            "linea": 5,
+            "codigo": "app = FastAPI(title=\"productos-service\")"
+          },
+          {
+            "linea": 6,
+            "codigo": "app.include_router(router)"
+          },
+          {
+            "linea": 7,
+            "codigo": ""
+          },
+          {
+            "linea": 8,
+            "codigo": ""
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "router",
+          "router router",
+          "fastapi",
+          "api",
+          "service"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-942",
+        "nombre": "Permissive Cross-domain Policy"
+      },
+      "confianza": 0.764,
+      "confianza_categoria": 0.325,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-005",
+      "servicio": "auth-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/auth-service/app/main.py",
+      "linea": 6,
+      "fragmento": {
+        "nombre": "nivel de modulo",
+        "linea_inicio": 5,
+        "linea_fin": 6
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "app.include_router(router)",
+        "contexto": [
+          {
+            "linea": 4,
+            "codigo": ""
+          },
+          {
+            "linea": 5,
+            "codigo": "app = FastAPI(title=\"auth-service\")"
+          },
+          {
+            "linea": 6,
+            "codigo": "app.include_router(router)"
+          },
+          {
+            "linea": 7,
+            "codigo": ""
+          },
+          {
+            "linea": 8,
+            "codigo": ""
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "router",
+          "router router",
+          "fastapi",
+          "api",
+          "service"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-942",
+        "nombre": "Permissive Cross-domain Policy"
+      },
+      "confianza": 0.735,
+      "confianza_categoria": 0.317,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-006",
+      "servicio": "productos-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/productos-service/app/main.py",
+      "linea": 9,
+      "fragmento": {
+        "nombre": "health",
+        "linea_inicio": 9,
+        "linea_fin": 11
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@app.get(\"/health\")",
+        "contexto": [
+          {
+            "linea": 7,
+            "codigo": ""
+          },
+          {
+            "linea": 8,
+            "codigo": ""
+          },
+          {
+            "linea": 9,
+            "codigo": "@app.get(\"/health\")"
+          },
+          {
+            "linea": 10,
+            "codigo": "def health():"
+          },
+          {
+            "linea": 11,
+            "codigo": "    return {\"estado\": \"ok\"}"
+          }
+        ],
+        "patrones": [
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "router",
+          "fastapi",
+          "api",
+          "service",
+          "fastapi fast"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-79",
+        "nombre": "Cross-site Scripting"
+      },
+      "confianza": 0.72,
+      "confianza_categoria": 0.221,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-007",
+      "servicio": "pedidos-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/pedidos-service/app/main.py",
+      "linea": 7,
+      "fragmento": {
+        "nombre": "nivel de modulo",
+        "linea_inicio": 6,
+        "linea_fin": 8
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "app.include_router(router)",
+        "contexto": [
+          {
+            "linea": 5,
+            "codigo": ""
+          },
+          {
+            "linea": 6,
+            "codigo": "app = FastAPI(title=\"pedidos-service\")"
+          },
+          {
+            "linea": 7,
+            "codigo": "app.include_router(router)"
+          },
+          {
+            "linea": 8,
+            "codigo": "app.include_router(reportes_pickle.router)"
+          },
+          {
+            "linea": 9,
+            "codigo": ""
+          }
+        ],
+        "patrones": [],
+        "terminos_relevantes": [
+          "router",
+          "router router",
+          "fastapi",
+          "api",
+          "service"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-942",
+        "nombre": "Permissive Cross-domain Policy"
+      },
+      "confianza": 0.715,
+      "confianza_categoria": 0.306,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-008",
+      "servicio": "pedidos-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/pedidos-service/app/main.py",
+      "linea": 11,
+      "fragmento": {
+        "nombre": "health",
+        "linea_inicio": 11,
+        "linea_fin": 13
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@app.get(\"/health\")",
+        "contexto": [
+          {
+            "linea": 9,
+            "codigo": ""
+          },
+          {
+            "linea": 10,
+            "codigo": ""
+          },
+          {
+            "linea": 11,
+            "codigo": "@app.get(\"/health\")"
+          },
+          {
+            "linea": 12,
+            "codigo": "def health():"
+          },
+          {
+            "linea": 13,
+            "codigo": "    return {\"estado\": \"ok\"}"
+          }
+        ],
+        "patrones": [
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "router",
+          "fastapi",
+          "api",
+          "service",
+          "app"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-79",
+        "nombre": "Cross-site Scripting"
+      },
+      "confianza": 0.698,
+      "confianza_categoria": 0.219,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    },
+    {
+      "id": "VM-009",
+      "servicio": "auth-service",
+      "archivo": "app/main.py",
+      "ruta_en_proyecto": "services/auth-service/app/main.py",
+      "linea": 9,
+      "fragmento": {
+        "nombre": "health",
+        "linea_inicio": 9,
+        "linea_fin": 11
+      },
+      "tipo_archivo": "python",
+      "descripcion": "Patrón potencialmente inseguro sin categoría determinada",
+      "evidencia": {
+        "codigo": "@app.get(\"/health\")",
+        "contexto": [
+          {
+            "linea": 7,
+            "codigo": ""
+          },
+          {
+            "linea": 8,
+            "codigo": ""
+          },
+          {
+            "linea": 9,
+            "codigo": "@app.get(\"/health\")"
+          },
+          {
+            "linea": 10,
+            "codigo": "def health():"
+          },
+          {
+            "linea": 11,
+            "codigo": "    return {\"estado\": \"ok\"}"
+          }
+        ],
+        "patrones": [
+          "definición de endpoint REST"
+        ],
+        "terminos_relevantes": [
+          "router",
+          "fastapi",
+          "api",
+          "service",
+          "fastapi fast"
+        ]
+      },
+      "owasp2025": null,
+      "api2023": null,
+      "cwe": null,
+      "cwe_sugerido": {
+        "id": "CWE-79",
+        "nombre": "Cross-site Scripting"
+      },
+      "confianza": 0.695,
+      "confianza_categoria": 0.202,
+      "severidad": "Media",
+      "justificacion_severidad": "Severidad provisional: el modelo detecta un patrón inseguro pero no puede determinar su tipo con confianza suficiente.",
+      "recomendacion": "Revisar manualmente el fragmento. El CWE sugerido indica la debilidad más probable según el modelo.",
+      "estado": "Pendiente de revision",
+      "requiere_revision_manual": true,
+      "bloqueante": false,
+      "advertencia": true,
+      "excepcion": null
+    }
+  ]
+}
