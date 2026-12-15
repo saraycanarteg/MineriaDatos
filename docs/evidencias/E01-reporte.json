@@ -1,0 +1,308 @@
+{
+  "herramienta": {
+    "nombre": "VulnMiner",
+    "version": "1.0.0",
+    "modelo": {
+      "deteccion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 10
+        },
+        "sobremuestreo": true
+      },
+      "tipificacion": {
+        "algoritmo": "SVM lineal",
+        "hiperparametros": {
+          "C": 1
+        },
+        "sobremuestreo": false
+      },
+      "fecha_entrenamiento": "2026-11-30",
+      "umbral_vulnerable": 0.55,
+      "umbral_categoria": 0.55,
+      "sha256": "342e0ea44ed280c39b3e9919476f239b3e9d859306db6aec0e5f4956a09a9c77"
+    }
+  },
+  "resultado": {
+    "estado": "APROBADO",
+    "codigo_salida": 0,
+    "bloqueantes": 0,
+    "advertencias": 0,
+    "exceptuados": 0,
+    "motivo": "Sin hallazgos bloqueantes",
+    "politica": {
+      "origen": "security/politica.yml",
+      "bloquear": {
+        "estados": [
+          "Requiere verificacion"
+        ],
+        "severidades": [
+          "Critica",
+          "Alta"
+        ],
+        "confianza_minima": 0.55
+      },
+      "advertir": {
+        "estados": [
+          "Pendiente de revision"
+        ],
+        "cwe": [
+          "CWE-1104"
+        ]
+      },
+      "excluir": [
+        "ejemplos/",
+        "vulnminer/",
+        "scripts/",
+        "notebooks/",
+        "data/",
+        "tests/",
+        ".github/"
+      ],
+      "excepciones": 0
+    }
+  },
+  "contexto": {
+    "modo": "diff",
+    "commit": "052d8c70f03630953b94283a51916edd146835df",
+    "pull_request": "15",
+    "autor": "domenicole",
+    "rama_origen": "feature/filtro-precio",
+    "rama_destino": "dev",
+    "repositorio": "saraycanarteg/MineriaDatos",
+    "url_run": "https://github.com/saraycanarteg/MineriaDatos/actions/runs/49432255732",
+    "archivos_cambiados": [
+      "docs/microservicios_y_pruebas.md",
+      "services/productos-service/app/routers/productos.py",
+      "services/productos-service/tests/test_productos_service.py"
+    ]
+  },
+  "proyecto": {
+    "nombre": "MineriaDatos",
+    "ruta": "/home/runner/work/MineriaDatos/MineriaDatos",
+    "fecha_analisis": "2026-12-15T00:47:36",
+    "estandares": [
+      "OWASP Top 10:2025",
+      "OWASP API Security Top 10:2023"
+    ],
+    "duracion_segundos": 0.1
+  },
+  "resumen": {
+    "microservicios": 3,
+    "archivos_analizados": 1,
+    "archivos_no_soportados": 0,
+    "fragmentos_analizados": 7,
+    "hallazgos": 0,
+    "por_severidad": {},
+    "por_estado": {}
+  },
+  "microservicios": [
+    {
+      "nombre": "auth-service",
+      "ruta": "services/auth-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 0,
+      "fragmentos_analizados": 0,
+      "archivos_no_soportados": [],
+      "hallazgos": 0
+    },
+    {
+      "nombre": "pedidos-service",
+      "ruta": "services/pedidos-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 0,
+      "fragmentos_analizados": 0,
+      "archivos_no_soportados": [],
+      "hallazgos": 0
+    },
+    {
+      "nombre": "productos-service",
+      "ruta": "services/productos-service",
+      "es_raiz_del_proyecto": false,
+      "tecnologias": [
+        "FastAPI",
+        "Docker"
+      ],
+      "lenguajes": [
+        "Python"
+      ],
+      "archivos_analizados": 1,
+      "fragmentos_analizados": 7,
+      "archivos_no_soportados": [],
+      "hallazgos": 0
+    },
+    {
+      "nombre": "MineriaDatos (raiz)",
+      "ruta": ".",
+      "es_raiz_del_proyecto": true,
+      "tecnologias": [],
+      "lenguajes": [],
+      "archivos_analizados": 0,
+      "fragmentos_analizados": 0,
+      "archivos_no_soportados": [],
+      "hallazgos": 0
+    }
+  ],
+  "categorias": {
+    "owasp2025": [
+      {
+        "codigo": "A01:2025",
+        "nombre": "Pérdida de control de acceso",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A02:2025",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A03:2025",
+        "nombre": "Fallas en la cadena de suministro de software",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A04:2025",
+        "nombre": "Fallas criptográficas",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A05:2025",
+        "nombre": "Inyección",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A06:2025",
+        "nombre": "Diseño inseguro",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A07:2025",
+        "nombre": "Fallas de autenticación",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A08:2025",
+        "nombre": "Fallas en la integridad del software o de los datos",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A09:2025",
+        "nombre": "Fallas en el registro, alerta y monitoreo de seguridad",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "A10:2025",
+        "nombre": "Manejo inadecuado de condiciones excepcionales",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      }
+    ],
+    "api2023": [
+      {
+        "codigo": "API1:2023",
+        "nombre": "Autorización incorrecta a nivel de objeto",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API2:2023",
+        "nombre": "Autenticación incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API3:2023",
+        "nombre": "Autorización incorrecta a nivel de propiedades del objeto",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API4:2023",
+        "nombre": "Consumo ilimitado de recursos",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API5:2023",
+        "nombre": "Autorización incorrecta a nivel de función",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API6:2023",
+        "nombre": "Acceso ilimitado a flujos de negocio sensibles",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Depende de la lógica de negocio; requiere análisis dinámico."
+      },
+      {
+        "codigo": "API7:2023",
+        "nombre": "Falsificación de solicitudes del lado del servidor",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API8:2023",
+        "nombre": "Configuración de seguridad incorrecta",
+        "hallazgos": 0,
+        "evaluada": true,
+        "motivo_no_evaluada": null
+      },
+      {
+        "codigo": "API9:2023",
+        "nombre": "Gestión inadecuada del inventario de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Es un problema de inventario y despliegue, no visible en un archivo aislado."
+      },
+      {
+        "codigo": "API10:2023",
+        "nombre": "Consumo inseguro de API",
+        "hallazgos": 0,
+        "evaluada": false,
+        "motivo_no_evaluada": "Requiere conocer la confianza depositada en APIs de terceros."
+      }
+    ]
+  },
+  "aviso": "Los hallazgos son potenciales y deben verificarse. La confianza indica la certeza del modelo sobre la presencia del patrón, no la gravedad. Las categorías de autorización a nivel de objeto o función, lógica de negocio y monitoreo requieren validación dinámica o revisión manual.",
+  "hallazgos": []
+}

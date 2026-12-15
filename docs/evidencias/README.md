@@ -4,7 +4,7 @@ Un archivo `EXX.md` por escenario con: cómo se provoca, resultado esperado, enl
 
 | ID | Escenario | Responsable | Evidencia |
 |---|---|---|---|
-| E01 | feature → dev sin hallazgos | Dome | `E01.md` |
+| E01 | feature → dev sin hallazgos | Dome | [E01.md](E01.md) |
 | E02 | feature → dev con vulnerabilidad | Saray | [E02.md](E02.md) |
 | E03 | feature → test | Danny | [E03.md](E03.md) |
 | E04 | feature → main | Danny | [E04.md](E04.md) |
