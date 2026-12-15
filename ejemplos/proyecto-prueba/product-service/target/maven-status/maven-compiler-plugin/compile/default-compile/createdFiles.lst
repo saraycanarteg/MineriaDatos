@@ -1,0 +1,8 @@
+com\shop\product\controller\ProductController.class
+com\shop\product\exception\ApiExceptionHandler.class
+com\shop\product\controller\ProductImageController.class
+com\shop\product\config\SecurityConfig.class
+com\shop\product\model\Product.class
+com\shop\product\repository\ProductRepository.class
+com\shop\product\service\ProductService.class
+com\shop\product\ProductServiceApplication.class
