@@ -28,9 +28,11 @@ def buscar(producto_id: int) -> dict:
 
 
 @router.get("/productos")
-def listar(pagina: int = Query(1, ge=1), tamano: int = Query(20, ge=1, le=100)):
+def listar(pagina: int = Query(1, ge=1), tamano: int = Query(20, ge=1, le=100),
+           precio_min: float = Query(0, ge=0), precio_max: float = Query(100000, ge=0)):
+    filtrados = [p for p in productos.values() if precio_min <= p["precio"] <= precio_max]
     inicio = (pagina - 1) * tamano
-    return list(productos.values())[inicio:inicio + tamano]
+    return filtrados[inicio:inicio + tamano]
 
 
 @router.get("/productos/{producto_id}")

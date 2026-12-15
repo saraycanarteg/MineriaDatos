@@ -5,7 +5,7 @@
 | Servicio | Puerto local | Endpoints | Control que se prueba |
 |---|---|---|---|
 | `auth-service` | 8001 | `POST /auth/registro`, `POST /auth/login`, `GET /auth/me` | Contraseñas con scrypt y sal, JWT firmado con un secreto del entorno, expiración de 30 minutos |
-| `productos-service` | 8002 | `GET /productos` (paginado), `GET /productos/{id}`, `POST`, `PUT`, `DELETE` | Escritura solo para admin (BFLA), validación de entrada, máximo 100 por página |
+| `productos-service` | 8002 | `GET /productos` (paginado y con filtro `precio_min`/`precio_max`), `GET /productos/{id}`, `POST`, `PUT`, `DELETE` | Escritura solo para admin (BFLA), validación de entrada, máximo 100 por página |
 | `pedidos-service` | 8003 | `POST /pedidos`, `GET /pedidos`, `GET /pedidos/{id}` | Cada usuario solo ve sus pedidos (BOLA), precio tomado del catálogo |
 
 Todos tienen además `GET /health` y la documentación interactiva en `/docs`.
