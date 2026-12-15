@@ -82,6 +82,26 @@ def consola(resultado, archivos_generados=(), maximo=None, escribir=print):
     escribir(LINEA_DOBLE)
 
 
+def veredicto(resultado, escribir=print):
+    """Resultado general según la política del pipeline (APROBADO, RECHAZADO o ERROR)."""
+    r, c = resultado.get("resultado"), resultado.get("contexto") or {}
+    if not r:
+        return
+    escribir("")
+    escribir(f"RESULTADO: {r['estado']} (codigo de salida {r['codigo_salida']})")
+    escribir(r["motivo"])
+    if r.get("advertencias"):
+        escribir(f"Advertencias (no bloquean): {r['advertencias']}")
+    if c.get("modo") == "diff":
+        escribir(f"Modo diff: {len(c.get('archivos_cambiados') or [])} archivos cambiados")
+    for h in resultado["hallazgos"]:
+        if h.get("bloqueante"):
+            cat = " · ".join(x["codigo"] for x in (h["owasp2025"], h["api2023"]) if x)
+            escribir(f"  BLOQUEANTE {h['id']}: {h['severidad']} · {cat} · {(h['cwe'] or h['cwe_sugerido'])['id']} · "
+                     f"{h['ruta_en_proyecto']}:{h['linea']}")
+    escribir(LINEA_DOBLE)
+
+
 # ---------------------------------------------------------------------------
 # JSON
 # ---------------------------------------------------------------------------
@@ -135,6 +155,9 @@ dl{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;margin:12px 0 0}
 dt{color:var(--suave);font-size:13px}dd{margin:0}
 @media (max-width:640px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
 .vacio{color:var(--suave);padding:16px}
+.bloq{background:var(--critica);color:#fff;border:0;font-weight:600}
+.veredicto{margin-top:16px;padding:12px 16px;border-radius:10px;border:2px solid var(--baja);background:var(--panel)}
+.veredicto.RECHAZADO,.veredicto.ERROR{border-color:var(--critica)}.veredicto b{font-size:18px}
 """
 
 JS = """
@@ -154,6 +177,9 @@ filtrar();document.getElementById('hallazgos').scrollIntoView({behavior:'smooth'
 
 def _e(x):
     return escape(str(x)) if x is not None else ""
+
+
+BLOQUEANTE_HTML = '<span class="etq bloq">Bloqueante</span>'
 
 
 def _hallazgo_html(h):
@@ -185,6 +211,7 @@ def _hallazgo_html(h):
     return (f'<details class="h" data-servicio="{_e(h["servicio"])}" data-categorias="{_e(" ".join(cats))}" '
             f'data-severidad="{_e(h["severidad"])}" data-estado="{_e(h["estado"])}">'
             f'<summary><b>{_e(h["id"])}</b><span class="etq sev {_e(h["severidad"])}">{_e(h["severidad"])}</span>'
+            f'{BLOQUEANTE_HTML if h.get("bloqueante") else ""}'
             f'{etiquetas}<span>{_e(h["descripcion"])}</span>'
             f'<span class="ruta">{_e(h["servicio"])} · {_e(h["archivo"])}:{h["linea"]}</span>'
             f'<span class="conf">confianza {h["confianza"]:.2f}</span></summary>'
@@ -202,6 +229,19 @@ def _tabla_categorias(titulo, categorias):
                      f"<td>{c['hallazgos']}</td><td>{_e(estado)}</td></tr>")
     return (f'<div><h3>{_e(titulo)}</h3><div class="tabla"><table><thead><tr><th>Código</th><th>Categoría</th>'
             f'<th>Hallazgos</th><th>Estado</th></tr></thead><tbody>{"".join(filas)}</tbody></table></div></div>')
+
+
+def _veredicto_html(resultado):
+    r, c = resultado.get("resultado"), resultado.get("contexto") or {}
+    if not r:
+        return ""
+    datos = [("Commit", c.get("commit")), ("Pull request", c.get("pull_request") and f"#{c['pull_request']}"),
+             ("Autor", c.get("autor")),
+             ("Ramas", c.get("rama_origen") and f"{c['rama_origen']} → {c.get('rama_destino') or '?'}"),
+             ("Modo", c.get("modo"))]
+    extra = " · ".join(f"{k}: {_e(v)}" for k, v in datos if v)
+    return (f'<div class="veredicto {_e(r["estado"])}"><b>{_e(r["estado"])}</b> · {_e(r["motivo"])}'
+            f'{f"<br><span class=sub>{extra}</span>" if extra else ""}</div>')
 
 
 def guardar_html(resultado, ruta):
@@ -245,6 +285,7 @@ def guardar_html(resultado, ruta):
 tipificación con {_e(m['tipificacion']['algoritmo'] if m['tipificacion'] else '')}
 (entrenado el {_e(m['fecha_entrenamiento'])}); umbral de detección {m['umbral_vulnerable']},
 umbral de categoría {m['umbral_categoria']}.</p>
+{_veredicto_html(resultado)}
 <div class="tarjetas">{tarjetas_html}</div>
 <div class="aviso">{_e(resultado['aviso'])}</div>
 

@@ -133,17 +133,22 @@ def _tecnologias(ruta: Path):
     return tec
 
 
-def _recorrer(raiz: Path):
+def _recorrer(raiz: Path, excluir=None):
+    """Recorre el proyecto; `excluir(ruta_relativa)` poda carpetas y archivos (política del pipeline)."""
     for actual, dirs, archivos in os.walk(raiz):
-        dirs[:] = sorted(d for d in dirs if d not in IGNORAR and not d.startswith("."))
-        yield Path(actual), sorted(archivos)
+        actual = Path(actual)
+        dirs[:] = sorted(d for d in dirs if d not in IGNORAR and not d.startswith(".")
+                         and not (excluir and excluir((actual / d).relative_to(raiz).as_posix())))
+        if excluir:
+            archivos = [a for a in archivos if not excluir((actual / a).relative_to(raiz).as_posix())]
+        yield actual, sorted(archivos)
 
 
-def descubrir(raiz, incluir_tests=False):
+def descubrir(raiz, incluir_tests=False, excluir=None):
     """Devuelve la lista de microservicios con sus archivos analizables."""
     raiz = Path(raiz).resolve()
     candidatos = []
-    for carpeta, archivos in _recorrer(raiz):
+    for carpeta, archivos in _recorrer(raiz, excluir):
         if carpeta != raiz and MARCADORES & set(archivos):
             if not any(c in carpeta.parents for c in candidatos):
                 candidatos.append(carpeta)
@@ -155,7 +160,7 @@ def descubrir(raiz, incluir_tests=False):
     nombre_raiz = raiz.name if not candidatos else f"{raiz.name} (raiz)"
     raiz_servicio = Microservicio(nombre_raiz, raiz, ".", _tecnologias(raiz))
 
-    for carpeta, archivos in _recorrer(raiz):
+    for carpeta, archivos in _recorrer(raiz, excluir):
         dueno = next((c for c in candidatos if c == carpeta or c in carpeta.parents), None)
         servicio = servicios[dueno] if dueno else raiz_servicio
         for nombre in archivos:
