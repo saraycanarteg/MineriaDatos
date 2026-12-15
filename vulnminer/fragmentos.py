@@ -68,7 +68,7 @@ def _ventanas(lineas):
 # ---------------------------------------------------------------------------
 
 _CADENA = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
-_NOMBRE_METODO = re.compile(r"(\w+)\s*\(")
+_NOMBRE_METODO = re.compile(r"\b(\w+)\s*\(")
 
 
 def _estructura_java(lineas):
@@ -201,8 +201,9 @@ def _fragmentar_python(lineas):
 _ABRE, _CIERRA = "{[(", "}])"
 _RUTA_EXPRESS = re.compile(r"\b\w+\.(get|post|put|patch|delete|all|use)\s*\(\s*[\"'`]([^\"'`]*)")
 _CLASE = re.compile(r"\bclass\s+(\w+)")
-_FUNCION_NOMBRADA = re.compile(r"\bfunction\s*\*?\s*(\w+)|\b(?:const|let|var)\s+(\w+)\s*=")
-_IMPORTACION = re.compile(r"^\s*(import\b|export\s+(\*|\{[^}]*\})\s+from\b)|\brequire\s*\(")
+_FUNCION_NOMBRADA = re.compile(r"\bfunction\s*(?:\*\s*)?(\w+)|\b(?:const|let|var)\s+(\w+)\s*=")
+_IMPORTACION = re.compile(r"^\s*(?:import\b|export\s+(?:\*|\{[^}]*\})\s+from\b)")
+_REQUIRE = re.compile(r"\brequire\s*\(")
 _DECLARACION_VARIABLE = re.compile(r"^\s*(export\s+)?(const|let|var)\b")
 
 
@@ -333,7 +334,7 @@ def _fragmentar_js(lineas):
         texto = _sin_decoradores(estructura, ini, fin)
         rango = list(range(ini, fin + 1))
         clase = _CLASE.search(texto.split("{", 1)[0])
-        if _IMPORTACION.search(texto) and not _es_funcion(texto):
+        if (_IMPORTACION.search(texto) or _REQUIRE.search(texto)) and not _es_funcion(texto):
             cabecera += rango
         elif clase:
             apertura = next((k for k in range(ini, fin + 1) if "{" in estructura[k]

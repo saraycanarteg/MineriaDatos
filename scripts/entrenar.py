@@ -143,6 +143,7 @@ def algoritmos():
         ),
         "Random Forest": (
             RandomForestClassifier(n_estimators=300, class_weight="balanced_subsample",
+                                   max_features="sqrt", min_samples_leaf=1,
                                    n_jobs=-1, random_state=SEMILLA),
             {"max_features": ["sqrt", 0.05], "min_samples_leaf": [1, 3]},
         ),

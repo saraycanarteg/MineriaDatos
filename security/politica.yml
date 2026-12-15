@@ -10,6 +10,11 @@ bloquear:
 # Se reportan como advertencia, pero no bloquean
 advertir:
   estados: ["Pendiente de revision"]
+  # CWE-1104 (componente vulnerable) en requirements.txt: el modelo se entrenó con solo
+  # 14 ejemplos de dependencias y no puede saber si una versión que nunca vio tiene CVE.
+  # En la calibración marcó como Alta versiones actuales (pydantic 2.12.5, passlib 1.7.4).
+  # Las versiones vulnerables se revisan con una herramienta de auditoría (pip-audit).
+  cwe: ["CWE-1104"]
 
 # Rutas que no se analizan: código de la propia herramienta, datos del Parcial I y
 # ejemplos/, que tiene vulnerabilidades sembradas a propósito

@@ -1,0 +1,246 @@
+name: Pipeline DevSecOps
+
+on:
+  pull_request:
+    branches: [dev, test, main]
+    types: [opened, synchronize, reopened, edited] # synchronize = nuevo commit; edited = cambio de base
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validar-ramas:
+    name: Validación de ramas
+    runs-on: ubuntu-latest
+    env:
+      # Por variable de entorno y no con ${{ }} dentro del script: un nombre de rama
+      # puede contener comandos y se inyectarían en el shell.
+      ORIGEN: ${{ github.head_ref }}
+      DESTINO: ${{ github.base_ref }}
+    steps:
+      - name: Comprobar el flujo feature/* -> dev -> test -> main
+        run: |
+          case "$DESTINO:$ORIGEN" in
+            dev:feature/?*|test:dev|main:test)
+              echo "Flujo permitido: $ORIGEN -> $DESTINO" ;;
+            *)
+              echo "::error::Flujo no permitido: $ORIGEN -> $DESTINO. Solo se aceptan feature/* -> dev, dev -> test y test -> main."
+              exit 1 ;;
+          esac
+
+  analisis-vulnminer:
+    name: Modelo de minería de datos
+    needs: validar-ramas
+    runs-on: ubuntu-latest
+    env:
+      ORIGEN: ${{ github.head_ref }}
+      DESTINO: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # el git diff necesita la rama destino
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: vulnminer/requirements.lock
+      # Versiones exactas con hash y solo wheels: con otras versiones el .joblib no carga, y no se
+      # ejecuta ningún script de instalación. La CLI corre desde el checkout con python -m.
+      - name: Instalar dependencias de VulnMiner
+        run: |
+          pip install --only-binary :all: --require-hashes -r vulnminer/requirements.lock
+      - name: Identificar cambios (git diff)
+        run: git diff --name-only --diff-filter=ACMR "origin/$DESTINO...HEAD" | tee cambios.txt
+      - name: Ejecutar VulnMiner
+        id: scan
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set +e
+          python -m vulnminer.cli scan . --changed-files cambios.txt --policy security/politica.yml \
+            --commit "$COMMIT" --pr "$PR" --author "$AUTOR" --source "$ORIGEN" --target "$DESTINO" \
+            --format json,html --output reportes
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+      # Notificar Telegram descarga este artefacto por su nombre
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reporte-seguridad
+          path: reportes/
+          retention-days: 14
+      - name: Evaluar resultado (0 aprobado, 1 vulnerabilidades, 2 error)
+        env:
+          CODIGO: ${{ steps.scan.outputs.codigo }}
+        run: |
+          case "$CODIGO" in
+            0) echo "Sin vulnerabilidades bloqueantes" ;;
+            1) echo "::error::VulnMiner encontró vulnerabilidades bloqueantes: merge bloqueado"; exit 1 ;;
+            *) echo "::error::VulnMiner no completó el análisis (código $CODIGO): bloqueo preventivo"; exit 2 ;;
+          esac
+      # Después del escaneo: usan el modelo real, y con el modelo alterado (E08) fallarían antes
+      # de que el escaneo deje el código 2 y el reporte ERROR.
+      - name: Pruebas de la CLI (códigos 0, 1 y 2)
+        run: python -m pytest tests/vulnminer -q
+
+  compilacion:
+    name: Compilación
+    needs: validar-ramas
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [auth-service, productos-service, pedidos-service]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ${{ matrix.servicio }} services/${{ matrix.servicio }}
+
+  pruebas-unitarias:
+    name: Pruebas unitarias
+    needs: compilacion
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [auth-service, productos-service, pedidos-service]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            services/${{ matrix.servicio }}/requirements.lock
+            tests/requirements.lock
+      - run: |
+          pip install --only-binary :all: --require-hashes -r services/${{ matrix.servicio }}/requirements.lock -r tests/requirements.lock
+      - run: pytest services/${{ matrix.servicio }}/tests
+
+  pruebas-integracion:
+    name: Pruebas de integración
+    needs: pruebas-unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.lock
+      - name: Secretos de un solo uso para esta ejecución
+        run: |
+          for variable in JWT_SECRET ADMIN_CONTRASENA; do
+            valor=$(openssl rand -hex 32)
+            echo "::add-mask::$valor"
+            echo "$variable=$valor" >> "$GITHUB_ENV"
+          done
+      - run: docker compose up -d --build --wait
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/integracion
+      - if: always()
+        run: docker compose logs; docker compose down -v
+
+  pruebas-sistema:
+    name: Pruebas funcionales, de API y de autenticación
+    if: github.base_ref != 'dev'
+    needs: [pruebas-integracion, analisis-vulnminer]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.lock
+      - name: Secretos de un solo uso para esta ejecución
+        run: |
+          for variable in JWT_SECRET ADMIN_CONTRASENA; do
+            valor=$(openssl rand -hex 32)
+            echo "::add-mask::$valor"
+            echo "$variable=$valor" >> "$GITHUB_ENV"
+          done
+      - run: docker compose up -d --build --wait
+      - run: |
+          pip install --only-binary :all: --require-hashes -r tests/requirements.lock
+          pytest tests/funcionales tests/api tests/auth
+      - if: always()
+        run: docker compose logs; docker compose down -v
+
+  validacion-final:
+    name: Validación final de seguridad
+    if: github.base_ref == 'main'
+    needs: pruebas-sistema
+    runs-on: ubuntu-latest
+    env:
+      ORIGEN: ${{ github.head_ref }}
+    steps:
+      - name: Origen de la promoción
+        run: |
+          if [ "$ORIGEN" != "test" ]; then
+            echo "::error::A main solo se promueve desde test (origen: $ORIGEN)"; exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: vulnminer/requirements.lock
+      # Estricto: falla también si falta el archivo de hashes o la línea de un modelo
+      - name: Integridad del modelo (SHA-256)
+        working-directory: models
+        run: tr -d '\r' < modelo.sha256 | sha256sum --check --strict # el archivo se generó en Windows (CRLF)
+      - name: Instalar dependencias de VulnMiner
+        run: |
+          pip install --only-binary :all: --require-hashes -r vulnminer/requirements.lock
+      - name: Escaneo completo del repositorio (no solo el diff)
+        id: scan
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set +e
+          python -m vulnminer.cli scan . --policy security/politica.yml \
+            --commit "$COMMIT" --pr "$PR" --author "$AUTOR" --source "$ORIGEN" --target main \
+            --format json,html --output reportes-final
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reporte-final
+          path: reportes-final/
+          retention-days: 30
+      - name: Evaluar resultado
+        env:
+          CODIGO: ${{ steps.scan.outputs.codigo }}
+        run: |
+          case "$CODIGO" in
+            0) echo "Repositorio completo sin vulnerabilidades bloqueantes" ;;
+            1) echo "::error::El escaneo completo encontró vulnerabilidades bloqueantes"; exit 1 ;;
+            *) echo "::error::El escaneo completo no terminó (código $CODIGO): bloqueo preventivo"; exit 2 ;;
+          esac
+
+  devsecops-gate:
+    name: DevSecOps Gate # el único check obligatorio en los rulesets
+    if: always()
+    needs: [validar-ramas, analisis-vulnminer, compilacion, pruebas-unitarias, pruebas-integracion,
+            pruebas-sistema, validacion-final]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          case "$RESULTADOS" in
+            *failure*|*cancelled*) echo "::error::Un control obligatorio falló: merge bloqueado"; exit 1 ;;
+            *) echo "Ningún control obligatorio falló" ;;
+          esac
