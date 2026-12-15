@@ -1,0 +1,27 @@
+{
+  "herramienta": {
+    "nombre": "VulnMiner"
+  },
+  "contexto": {
+    "modo": "diff",
+    "commit": "67007b44fc452b4bbc2f7a2591fc21dcb6b5917e",
+    "pull_request": "17",
+    "autor": "saraycanarteg",
+    "rama_origen": "feature/demo-modelo-alterado",
+    "rama_destino": "dev",
+    "repositorio": "saraycanarteg/MineriaDatos",
+    "url_run": "https://github.com/saraycanarteg/MineriaDatos/actions/runs/49433532335",
+    "archivos_cambiados": [
+      "models/modelo.joblib"
+    ]
+  },
+  "resultado": {
+    "estado": "ERROR",
+    "codigo_salida": 2,
+    "bloqueantes": null,
+    "advertencias": null,
+    "exceptuados": null,
+    "motivo": "El análisis no se completó: integridad del modelo: el SHA-256 de modelo.joblib (4c33c598ff42…) no coincide con el registrado en modelo.sha256 (342e0ea44ed2…): el modelo fue modificado o está dañado. Bloqueo preventivo."
+  },
+  "hallazgos": []
+}
