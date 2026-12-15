@@ -1,0 +1,17 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: product-service
+  datasource:
+    url: jdbc:postgresql://catalog-db:5432/catalog
+    username: catalog_app
+    password: Cat4log!2024
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+catalog:
+  images-dir: /var/lib/catalog/images

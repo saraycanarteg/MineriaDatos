@@ -1,0 +1,58 @@
+﻿id,ruta,grupo,cwe,hallazgo,condicion,origen,validacion_sintactica
+V2-001,muestras/js/userSearch.js,js,CWE-89,Inyección SQL,Entrada no confiable llega a la consulta SQL.,v1,node --check
+V2-002,muestras/js/fileReader.js,js,CWE-22,Path traversal,El nombre de archivo no confiable puede escapar del directorio previsto.,v1,node --check
+V2-003,muestras/js/profileView.js,js,CWE-79,XSS DOM,Parámetro URL no confiable llega a innerHTML.,v1,node --check
+V2-004,muestras/ts/customerSearch.ts,ts,CWE-89,Inyección SQL,Correo no confiable interpolado en SQL.,v1,Sin comprobación sintáctica automatizada
+V2-005,muestras/ts/reportReader.ts,ts,CWE-22,Path traversal,Nombre de reporte no confiable sin comprobación de confinamiento.,v1,Sin comprobación sintáctica automatizada
+V2-006,muestras/ts/messageView.ts,ts,CWE-79,XSS DOM,Parámetro URL no confiable llega a innerHTML.,v1,Sin comprobación sintáctica automatizada
+V2-007,muestras/java/UserSearch.java,java,CWE-89,Inyección SQL,Nombre de usuario no confiable concatenado a SQL.,v1,javac (compilación)
+V2-008,muestras/java/DocumentReader.java,java,CWE-22,Path traversal,Ruta de entrada sin comprobación de confinamiento.,v1,javac (compilación)
+V2-009,muestras/java/PasswordHasher.java,java,CWE-328,Hash débil,MD5 utilizado para almacenar o verificar contraseñas.,v1,javac (compilación)
+V2-010,muestras/php/user_search.php,php,CWE-89,Inyección SQL,Nombre de usuario no confiable concatenado a SQL.,v1,php -l
+V2-011,muestras/php/document_reader.php,php,CWE-22,Path traversal,Parámetro HTTP llega a lectura de archivos.,v1,php -l
+V2-012,muestras/php/profile_view.php,php,CWE-79,XSS reflejado,Parámetro HTTP se imprime sin codificación HTML.,v1,php -l
+V2-013,muestras/python/preferences.py,python,CWE-502,Deserialización insegura,Datos YAML no confiables procesados con un cargador capaz de construir objetos.,v2,AST Python
+V2-014,muestras/python/session.py,python,CWE-330,Aleatoriedad insuficiente,El generador no criptográfico se usa para emitir tokens de sesión.,v2,AST Python
+V2-015,muestras/python/records.py,python,CWE-89,Inyección SQL,Filtro no confiable concatenado a una consulta SQLite.,v2,AST Python
+V2-016,muestras/c/label.c,c,CWE-120,Desbordamiento de búfer,La entrada puede superar la capacidad del búfer local.,v2,gcc -fsyntax-only
+V2-017,muestras/c/logger.c,c,CWE-134,Cadena de formato no controlada,Mensaje no confiable se interpreta como formato de printf.,v2,gcc -fsyntax-only
+V2-018,muestras/c/access.c,c,CWE-330,Aleatoriedad insuficiente,rand se utiliza para generar un código de autenticación.,v2,gcc -fsyntax-only
+V2-019,muestras/cpp/catalog.cpp,cpp,CWE-416,Uso después de liberar memoria,Se desreferencia un puntero después de delete.,v2,g++ -fsyntax-only
+V2-020,muestras/cpp/scores.cpp,cpp,CWE-125,Lectura fuera de límites,El índice no confiable no se comprueba.,v2,g++ -fsyntax-only
+V2-021,muestras/cpp/notes.cpp,cpp,CWE-22,Path traversal,Nombre de archivo no confiable llega al flujo de lectura.,v2,g++ -fsyntax-only
+V2-022,muestras/csharp/CustomerRepository.cs,csharp,CWE-89,Inyección SQL,Entrada no confiable concatenada a DbCommand.,v2,Sin comprobación sintáctica automatizada
+V2-023,muestras/csharp/ServiceClient.cs,csharp,CWE-295,Validación de certificado omitida,El cliente HTTPS acepta cualquier certificado.,v2,Sin comprobación sintáctica automatizada
+V2-024,muestras/csharp/AccessSettings.cs,csharp,CWE-798,Credenciales incrustadas,Valor fijo utilizado como contraseña de acceso; es un dato ficticio.,v2,Sin comprobación sintáctica automatizada
+V2-025,muestras/go/client.go,go,CWE-295,Validación de certificado omitida,El transporte HTTPS omite la validación del certificado.,v2,gofmt (parser)
+V2-026,muestras/go/welcome.go,go,CWE-79,XSS,Entrada no confiable se escribe como HTML sin escape.,v2,gofmt (parser)
+V2-027,muestras/go/archive.go,go,CWE-732,Permisos excesivos,Archivo sensible nuevo se crea con permisos amplios si la umask lo permite.,v2,gofmt (parser)
+V2-028,muestras/ruby/directory.rb,ruby,CWE-89,Inyección SQL,Entrada no confiable interpolada en SQL.,v2,ruby -c
+V2-029,muestras/ruby/profile.rb,ruby,CWE-79,XSS,Nombre no confiable se incorpora a una respuesta HTML sin escape.,v2,ruby -c
+V2-030,muestras/ruby/account.rb,ruby,CWE-328,Hash débil,MD5 usado para derivar un hash de contraseña.,v2,ruby -c
+V2-031,muestras/dockerfile/service.Dockerfile,dockerfile,CWE-250,Ejecución con privilegios excesivos,El usuario de ejecución se establece explícitamente en root.,v2,Sin comprobación sintáctica automatizada
+V2-032,muestras/dockerfile/worker.Dockerfile,dockerfile,CWE-798,Credenciales incrustadas,Contraseña ficticia persistida en variables de la imagen.,v2,Sin comprobación sintáctica automatizada
+V2-033,muestras/dockerfile/report.Dockerfile,dockerfile,CWE-732,Permisos excesivos,Directorio de informes se configura con escritura para cualquier usuario.,v2,Sin comprobación sintáctica automatizada
+V2-034,muestras/compose/service.yml,compose,CWE-250,Contenedor privilegiado,El servicio recibe capacidades y acceso al host ampliados.,v2,Parser YAML
+V2-035,muestras/compose/database.yml,compose,CWE-798,Credenciales incrustadas,Contraseña ficticia se almacena directamente en la configuración.,v2,Parser YAML
+V2-036,muestras/compose/worker.yml,compose,CWE-250,Acceso excesivo al daemon Docker,El socket del daemon se monta en el contenedor con acceso de escritura.,v2,Parser YAML
+V2-037,muestras/kubernetes/processor.yaml,kubernetes,CWE-250,Contenedor privilegiado,El contexto de seguridad solicita modo privilegiado.,v2,Parser YAML
+V2-038,muestras/kubernetes/reporter.yaml,kubernetes,CWE-250,Ejecución con privilegios excesivos,El contexto de seguridad permite y solicita UID 0.,v2,Parser YAML
+V2-039,muestras/kubernetes/operator.yaml,kubernetes,CWE-732,Permisos RBAC excesivos,Rol de clúster concede todos los verbos sobre todos los recursos; el impacto requiere asignación.,v2,Parser YAML
+V2-040,muestras/github_actions/checks.yml,github_actions,CWE-732,Permisos excesivos del token,Workflow de comprobación solicita permisos de escritura globales innecesarios.,v2,Parser YAML
+V2-041,muestras/github_actions/review.yml,github_actions,CWE-78,Inyección de comandos en CI,El título de un issue controlado por terceros se interpola directamente en un script.,v2,Parser YAML
+V2-042,muestras/github_actions/inspection.yml,github_actions,CWE-829,Dependencia de CI sin referencia inmutable,"Acción externa fijada a una etiqueta mutable; riesgo de cadena de suministro, no explotación demostrada.",v2,Parser YAML
+V2-043,muestras/terraform/network.tf,terraform,CWE-284,Acceso de red excesivo,Regla SSH abierta a cualquier IPv4; impacto depende de los recursos asociados.,v2,Sin comprobación sintáctica automatizada
+V2-044,muestras/terraform/storage.tf,terraform,CWE-732,Configuración de acceso público permisiva,Controles S3 de bloqueo de acceso público desactivados; no concede acceso por sí solo.,v2,Sin comprobación sintáctica automatizada
+V2-045,muestras/terraform/queue.tf,terraform,CWE-311,Falta de cifrado de datos en reposo,"Cifrado administrado de SQS explícitamente desactivado, sin KMS alternativo.",v2,Sin comprobación sintáctica automatizada
+V2-046,muestras/nginx/downloads.conf,nginx,CWE-548,Listado de directorio habilitado,Archivos del directorio se enumeran si está accesible y no existe índice.,v2,Sin comprobación sintáctica automatizada
+V2-047,muestras/nginx/gateway.conf,nginx,CWE-319,Transmisión sin cifrado,Proxy de endpoint de cuenta acepta HTTP sin redirección HTTPS.,v2,Sin comprobación sintáctica automatizada
+V2-048,muestras/nginx/frontend.conf,nginx,CWE-327,Protocolos TLS obsoletos,Configuración permite TLS 1.0/1.1 si la biblioteca TLS los admite; certificados son rutas de ejemplo.,v2,Sin comprobación sintáctica automatizada
+V2-049,muestras/app_config/appsettings.json,app_config,CWE-798,Credenciales incrustadas,Contraseña ficticia persistida en cadena de conexión.,v2,Parser JSON
+V2-050,muestras/app_config/application.properties,app_config,CWE-319,Transmisión sin cifrado,Conexión MySQL con TLS explícitamente deshabilitado.,v2,Sin comprobación sintáctica automatizada
+V2-051,muestras/app_config/php.ini,app_config,CWE-614,Cookie sin atributo Secure,Cookie de sesión puede viajar por HTTP si la aplicación es accesible sin TLS.,v2,Sin comprobación sintáctica automatizada
+V2-052,muestras/shell/report.sh,shell,CWE-732,Permisos excesivos,Se crea un directorio local de informes con permisos 0777.,v2,bash -n
+V2-053,muestras/shell/session.sh,shell,CWE-330,Aleatoriedad insuficiente,Variable RANDOM se usa para emitir un token de sesión.,v2,bash -n
+V2-054,muestras/shell/settings.sh,shell,CWE-798,Credenciales incrustadas,Contraseña ficticia asignada directamente en el script.,v2,bash -n
+V2-055,muestras/sql/roles.sql,sql,CWE-732,Permisos excesivos,Rol de informes recibe permisos completos sobre tabla de clientes.,v2,Sin comprobación sintáctica automatizada
+V2-056,muestras/sql/accounts.sql,sql,CWE-256,Contraseña almacenada en texto claro,Registro de ejemplo almacena contraseña ficticia directamente en la tabla.,v2,Sin comprobación sintáctica automatizada
+V2-057,muestras/sql/credentials.sql,sql,CWE-328,Hash débil,MD5 sin sal utilizado como hash de contraseña en PostgreSQL.,v2,Sin comprobación sintáctica automatizada
