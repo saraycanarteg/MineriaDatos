@@ -17,4 +17,4 @@ Las alertas llegan al grupo **VulnMiner Alertas** desde el bot del proyecto. Las
 | E04 | pendiente | pendiente |
 | E05 | pendiente | pendiente |
 | E08 | pendiente | pendiente |
-| E09 | pendiente | pendiente |
+| E09 | ![Alerta del PR #22 (el segundo mensaje)](E09-telegram.jpeg) | [49440886500](https://github.com/saraycanarteg/MineriaDatos/actions/runs/49440886500) |
